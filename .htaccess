@@ -1,0 +1,28 @@
+# Zion Portfolio — Apache configuration (requires AllowOverride All)
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Serve portfolio media through the visibility-aware gate (hidden drafts 404 for visitors)
+    RewriteRule ^assets/(pictures|graphics|va|previews)/(.+)$ media.php?f=assets/$1/$2 [B,L,QSA]
+
+    # Block direct web access to private application files and legacy source media
+    RewriteRule ^(config|database|projects|pictures)(/|$) - [F,L]
+    RewriteRule ^(README\.md|composer\.(json|lock)|package(-lock)?\.json)$ - [F,L]
+    RewriteRule (^|/)\.(?!well-known) - [F,L]
+</IfModule>
+
+# Block sensitive extensions / dotfiles wherever they live
+<FilesMatch "(^\.)|(\.(sql|log|ini|md|env|lock|example|bak|json))$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always setifempty X-Content-Type-Options "nosniff"
+    Header always setifempty X-Frame-Options "DENY"
+    Header always setifempty Referrer-Policy "strict-origin-when-cross-origin"
+    Header always setifempty Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+    Header always setifempty Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self'"
+</IfModule>

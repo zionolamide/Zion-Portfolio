@@ -1,0 +1,574 @@
+{
+    "profile": {
+        "id": 1,
+        "full_name": "Timehin Zion",
+        "roles": "Web Developer, Digital Designer and Content Creator",
+        "hero_description": "I build websites and web apps, design brands and create content that helps businesses grow online.",
+        "location": "Lagos, Nigeria (Remote)",
+        "email": "timehinzionolamide@gmail.com",
+        "phone": "+234 913 503 7695",
+        "linkedin_url": "https://ng.linkedin.com/in/zion-olamide-zn679134",
+        "github_url": "https://github.com/zionolamide",
+        "hero_image": "assets/pictures/timehin-zion-portrait.jpg",
+        "about_image": "assets/pictures/timehin-zion-about.jpg",
+        "about_degree": "B.Sc. Computer Science — OAUSTECH",
+        "about_experience": "4+ years of experience",
+        "about_projects": "20+ delivered projects in Nigeria, Germany and India",
+        "about_languages": "English — C2 proficiency",
+        "about_availability": "Open to remote jobs, contracts and freelance projects.",
+        "about_body": "I'm Timehin Zion — a Lagos-based web developer, digital designer and content creator with 4+ years of experience turning ideas into polished digital experiences. I've delivered 20+ projects for clients in Nigeria, Germany and India, from business websites and web apps to brand identities, content and social media.\n\nI studied Computer Science at Olusegun Agagu University of Science and Technology (OAUSTECH) and work comfortably in remote, async teams. Whether you need a website built, a brand refreshed or content that connects, I bring clear communication, dependable delivery and a sharp eye for detail."
+    },
+    "skill_groups": [
+        {
+            "id": 1,
+            "title": "Web Development",
+            "items": "HTML5 & CSS3\nJavaScript (ES6+)\nReact\nNext.js\nPHP 8\nWordPress theme development\nResponsive, mobile-first UI\nAccessibility basics",
+            "sort_order": 1
+        },
+        {
+            "id": 2,
+            "title": "Databases & APIs",
+            "items": "MySQL & MariaDB\nSupabase\nREST APIs\nPDO & prepared statements\nJSON data handling\nAuthentication & sessions",
+            "sort_order": 2
+        },
+        {
+            "id": 3,
+            "title": "CMS & E-commerce",
+            "items": "WordPress\nWooCommerce\nElementor\nShopify\nProduct catalogues & checkout flows\nContent migration",
+            "sort_order": 3
+        },
+        {
+            "id": 4,
+            "title": "Hosting, Git & QA",
+            "items": "cPanel & hosting setup\nDNS & domain management\nSSL certificates\nWebsite migrations\nGit & GitHub\nVercel deployments\nTesting & QA checklists",
+            "sort_order": 4
+        },
+        {
+            "id": 5,
+            "title": "Graphic Design",
+            "items": "Brand identity\nLogo design\nFlyers & posters\nSocial media graphics\nMenu & print layouts\nCanva\nAdobe Photoshop",
+            "sort_order": 5
+        },
+        {
+            "id": 6,
+            "title": "Video & Motion",
+            "items": "Short-form video (Reels, TikTok, Shorts)\nAI video generation\nVideo editing & captions\nYouTube channel content\nMotion graphics",
+            "sort_order": 6
+        },
+        {
+            "id": 7,
+            "title": "Content & Social Media",
+            "items": "Content writing & blogging\nCopywriting\nSocial media management\nContent calendars\nCommunity engagement",
+            "sort_order": 7
+        },
+        {
+            "id": 8,
+            "title": "Digital Support & Admin",
+            "items": "Virtual assistance\nData entry & research\nCalendar & inbox management\nSOPs & documentation\nSpreadsheets & reporting",
+            "sort_order": 8
+        },
+        {
+            "id": 9,
+            "title": "AI Tools",
+            "items": "Claude\nChatGPT\nAI video & voice tools\nPrompt engineering\nAI-assisted workflow automation",
+            "sort_order": 9
+        },
+        {
+            "id": 10,
+            "title": "Languages",
+            "items": "English — C2 (proficient)\nClear written & verbal communication\nTechnical documentation",
+            "sort_order": 10
+        }
+    ],
+    "services": [
+        {
+            "id": 1,
+            "title": "Website Design & Development",
+            "description": "Business websites, landing pages and portfolios built with WordPress, WooCommerce or custom code — responsive, fast and easy to manage.",
+            "sort_order": 1,
+            "is_visible": true
+        },
+        {
+            "id": 2,
+            "title": "Web Apps",
+            "description": "Custom web applications with React, Next.js and Supabase — dashboards, forms, authentication and real-time data.",
+            "sort_order": 2,
+            "is_visible": true
+        },
+        {
+            "id": 3,
+            "title": "Fixes, Hosting & Migrations",
+            "description": "Bug fixes, speed clean-ups, hosting setup, DNS, SSL certificates and safe moves between hosts or domains.",
+            "sort_order": 3,
+            "is_visible": true
+        },
+        {
+            "id": 4,
+            "title": "Graphic Design & Branding",
+            "description": "Logos, brand identities, flyers, menus and social graphics that make your business look sharp and consistent.",
+            "sort_order": 4,
+            "is_visible": true
+        },
+        {
+            "id": 5,
+            "title": "Short-form & AI Video",
+            "description": "Scroll-stopping short-form videos, AI-assisted video production and channel-ready edits for YouTube and social platforms.",
+            "sort_order": 5,
+            "is_visible": true
+        },
+        {
+            "id": 6,
+            "title": "Content Writing & Social Media",
+            "description": "Clear website copy, articles, captions and content calendars — plus day-to-day social media management.",
+            "sort_order": 6,
+            "is_visible": true
+        },
+        {
+            "id": 7,
+            "title": "Virtual Assistance & Admin Support",
+            "description": "Reliable remote support with research, documentation, scheduling, data entry and repeatable operating procedures.",
+            "sort_order": 7,
+            "is_visible": true
+        }
+    ],
+    "experiences": [
+        {
+            "id": 1,
+            "role_title": "Web Developer, Digital Designer & Content Creator",
+            "company": "Freelance",
+            "period_label": "Jun 2023 – Present",
+            "description": "Partner with businesses and founders to plan, design and build websites, web apps and brand assets. Manage projects end to end — from UI design and development to hosting, DNS, SSL and post-launch support.",
+            "sort_order": 1
+        },
+        {
+            "id": 2,
+            "role_title": "Digital & Creative Support",
+            "company": "Four Ventures",
+            "period_label": "Dec 2024 – Jun 2026",
+            "description": "Supported digital operations across the company's ventures — producing web content, graphics and social media assets while keeping publishing and admin workflows organised.",
+            "sort_order": 2
+        },
+        {
+            "id": 3,
+            "role_title": "Content Writer & Social Media",
+            "company": "Fire9ja",
+            "period_label": "Feb 2022 – Aug 2024",
+            "description": "Wrote and published news and feature articles, managed social media updates and contributed visual content for the Fire9ja brand.",
+            "sort_order": 3
+        },
+        {
+            "id": 4,
+            "role_title": "IT & Digital Support",
+            "company": "Ministry of Science and Technology, Lagos",
+            "period_label": "Mar 2023 – Sep 2023",
+            "description": "Supported digital documentation, IT tasks and day-to-day technology operations within the ministry.",
+            "sort_order": 4
+        },
+        {
+            "id": 5,
+            "role_title": "Graphic Designer",
+            "company": "Procrea8",
+            "period_label": "Jan 2022 – Dec 2022",
+            "description": "Designed logos, flyers, social media graphics and brand materials for clients, working from brief to final print-ready artwork.",
+            "sort_order": 5
+        },
+        {
+            "id": 6,
+            "role_title": "Graphic Designer & Content Creator",
+            "company": "Sogbadero",
+            "period_label": "Dec 2021 – Jul 2022",
+            "description": "Created campaign flyers, social media designs and promotional content for the Sogbadero brand.",
+            "sort_order": 6
+        }
+    ],
+    "education": [
+        {
+            "id": 1,
+            "degree": "B.Sc. Computer Science",
+            "institution": "Olusegun Agagu University of Science and Technology (OAUSTECH)",
+            "period_label": "",
+            "details": "Bachelor of Science in Computer Science — coursework across software development, databases, networking and computing fundamentals.",
+            "sort_order": 1
+        }
+    ],
+    "portfolio_items": [
+        {
+            "id": 1,
+            "seed_key": "web-wedding-rsvp",
+            "title": "Wedding RSVP & Guest Management App",
+            "category": "web",
+            "description": "A live RSVP and guest-management web app for King David & Esther's wedding — designed for a smooth guest experience on every screen.",
+            "url": "https://king-david-wed-esther.vercel.app",
+            "media_path": "assets/previews/king-david-wed-esther.svg",
+            "tags": "Web App, RSVP, Vercel",
+            "is_featured": true,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 1
+        },
+        {
+            "id": 2,
+            "seed_key": "web-jobverify",
+            "title": "JobVerify AI",
+            "category": "github",
+            "description": "A job-verification web app built with React and the Claude API to help users check opportunities with AI-assisted research.",
+            "url": "https://github.com/zionolamide",
+            "media_path": "assets/previews/jobverify-ai.svg",
+            "tags": "React, Claude API, AI",
+            "is_featured": true,
+            "is_visible": true,
+            "needs_url": true,
+            "sort_order": 2
+        },
+        {
+            "id": 3,
+            "seed_key": "web-brand-for-you",
+            "title": "Brand For You",
+            "category": "web",
+            "description": "A conversion-focused website for Brand For You, a brand and digital solutions company serving clients in India.",
+            "url": "https://brandforyou.in",
+            "media_path": "assets/previews/brand-for-you.svg",
+            "tags": "Website, Branding, India",
+            "is_featured": true,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 3
+        },
+        {
+            "id": 4,
+            "seed_key": "web-schoozy",
+            "title": "Schoozy Infotech",
+            "category": "web",
+            "description": "Corporate website for Schoozy Infotech, an education technology company — clear service pages and a mobile-first layout.",
+            "url": "https://schoozy.in",
+            "media_path": "assets/previews/schoozy-infotech.svg",
+            "tags": "Website, EdTech, India",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 4
+        },
+        {
+            "id": 5,
+            "seed_key": "web-pant-project",
+            "title": "The Pant Project",
+            "category": "web",
+            "description": "E-commerce storefront for a made-to-measure trousers brand, focused on product discovery and a smooth shopping flow.",
+            "url": "https://pantproject.com",
+            "media_path": "assets/previews/the-pant-project.svg",
+            "tags": "E-commerce, WooCommerce, Retail",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 5
+        },
+        {
+            "id": 6,
+            "seed_key": "writing-fire9ja",
+            "title": "Fire9ja — Author Archive",
+            "category": "writing",
+            "description": "Published articles, news stories and feature writing for Fire9ja — browse the full author archive online.",
+            "url": "https://fire9ja.com/author/zion2024/",
+            "media_path": null,
+            "tags": "Writing, Blogging, Editorial",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 10
+        },
+        {
+            "id": 7,
+            "seed_key": "video-weareuno",
+            "title": "We Are Uno — AI Music Channel",
+            "category": "video_social",
+            "description": "AI-powered music channel — concept, visuals and short-form video content built for YouTube.",
+            "url": "https://www.youtube.com/@weareuno-music",
+            "media_path": null,
+            "tags": "YouTube, AI Music, Video",
+            "is_featured": true,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 20
+        },
+        {
+            "id": 8,
+            "seed_key": "video-learn-with-flix",
+            "title": "Learn With Flix — AI Video Channel",
+            "category": "video_social",
+            "description": "Educational AI video content — scripts, visuals and edits designed for engaging short-form learning.",
+            "url": "https://www.youtube.com/@learn-with-flix",
+            "media_path": null,
+            "tags": "YouTube, AI Video, Education",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 21
+        },
+        {
+            "id": 9,
+            "seed_key": "video-legacy-uno",
+            "title": "Uno Music — legacy short link (needs direct URL)",
+            "category": "video_social",
+            "description": "Legacy short URL kept for reference only. Replace it with the channel's direct URL or delete this draft.",
+            "url": "https://shorturl.at/DljTv",
+            "media_path": null,
+            "tags": "Needs direct URL",
+            "is_featured": false,
+            "is_visible": false,
+            "needs_url": true,
+            "sort_order": 22
+        },
+        {
+            "id": 10,
+            "seed_key": "video-legacy-flix",
+            "title": "Learn With Flix — legacy short link (needs direct URL)",
+            "category": "video_social",
+            "description": "Legacy short URL kept for reference only. Replace it with the channel's direct URL or delete this draft.",
+            "url": "https://shorturl.at/1Ryvw",
+            "media_path": null,
+            "tags": "Needs direct URL",
+            "is_featured": false,
+            "is_visible": false,
+            "needs_url": true,
+            "sort_order": 23
+        },
+        {
+            "id": 11,
+            "seed_key": "social-iamfestusobk",
+            "title": "Festus OBK — Facebook Page",
+            "category": "video_social",
+            "description": "Social media content and page support for Festus OBK on Facebook.",
+            "url": "https://www.facebook.com/Iamfestusobk",
+            "media_path": null,
+            "tags": "Facebook, Social Media",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 24
+        },
+        {
+            "id": 12,
+            "seed_key": "social-gsfiteosustech",
+            "title": "GSF ITEOS USTECH — Facebook",
+            "category": "video_social",
+            "description": "Social media content and community updates for GSF ITEOS USTECH.",
+            "url": "https://www.facebook.com/gsfiteosustech",
+            "media_path": null,
+            "tags": "Facebook, Content",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 25
+        },
+        {
+            "id": 13,
+            "seed_key": "social-gsf-zionhill",
+            "title": "GSF Zion Hill — Instagram",
+            "category": "video_social",
+            "description": "Instagram content and visual storytelling for GSF Zion Hill.",
+            "url": "https://www.instagram.com/gsf_zionhill?igsh=YzljYTk1ODg3Zg==",
+            "media_path": null,
+            "tags": "Instagram, Graphics",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 26
+        },
+        {
+            "id": 14,
+            "seed_key": "social-fire9info",
+            "title": "Fire9 Info — X",
+            "category": "video_social",
+            "description": "News and information updates published on X for Fire9.",
+            "url": "https://x.com/Fire9Info",
+            "media_path": null,
+            "tags": "X, Social Media",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 27
+        },
+        {
+            "id": 15,
+            "seed_key": "social-fire9ja-fb",
+            "title": "Fire9ja — Facebook",
+            "category": "video_social",
+            "description": "The Fire9ja Facebook page — news, entertainment and community content.",
+            "url": "https://www.facebook.com/p/Fire9ja-61560246290010/?wtsid=rdr_0gJYiZgOKsfirLNdA&refsrc=deprecated",
+            "media_path": null,
+            "tags": "Facebook, Media",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 28
+        },
+        {
+            "id": 16,
+            "seed_key": "social-caydenmiles",
+            "title": "Cayden Miles Blog — Instagram",
+            "category": "video_social",
+            "description": "Blog-style Instagram content and visual posts for Cayden Miles.",
+            "url": "https://www.instagram.com/caydenmilesblog/",
+            "media_path": null,
+            "tags": "Instagram, Blog",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 29
+        },
+        {
+            "id": 17,
+            "seed_key": "social-profile-100092112635174",
+            "title": "Client Facebook Profile",
+            "category": "video_social",
+            "description": "Social media content and profile management support on Facebook.",
+            "url": "https://www.facebook.com/profile.php?id=100092112635174",
+            "media_path": null,
+            "tags": "Facebook, Social Media",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 30
+        },
+        {
+            "id": 18,
+            "seed_key": "graphics-food-palace",
+            "title": "Food Palace — Menu Design",
+            "category": "graphics",
+            "description": "Restaurant menu design for Food Palace with bold typography and appetising dish photography.",
+            "url": null,
+            "media_path": "assets/graphics/food-palace-menu.jpg",
+            "tags": "Menu Design, Print, Branding",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 40
+        },
+        {
+            "id": 19,
+            "seed_key": "graphics-dg-consult",
+            "title": "D&G Consult — Logo & Brand Mark",
+            "category": "graphics",
+            "description": "Agriculture consultancy logo combining a tractor mark with a confident wordmark and tagline.",
+            "url": null,
+            "media_path": "assets/graphics/dg-consult-logo.jpg",
+            "tags": "Logo, Brand Identity",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 41
+        },
+        {
+            "id": 20,
+            "seed_key": "graphics-keynest-realty",
+            "title": "Keynest Realty — Real Estate Promo",
+            "category": "graphics",
+            "description": "Social media promo for a luxury real estate listing, designed with bold pricing and feature highlights.",
+            "url": null,
+            "media_path": "assets/graphics/keynest-realty-flyer.jpg",
+            "tags": "Social Graphic, Real Estate",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 42
+        },
+        {
+            "id": 21,
+            "seed_key": "graphics-techmorph",
+            "title": "Techmorph Technology — Logo Design",
+            "category": "graphics",
+            "description": "Modern technology logo with a circuit-inspired monogram on a dark canvas.",
+            "url": null,
+            "media_path": "assets/graphics/techmorph-logo.jpg",
+            "tags": "Logo, Technology",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 43
+        },
+        {
+            "id": 22,
+            "seed_key": "graphics-luxeskin",
+            "title": "LuxeSkin — Spa & Beauty Logo",
+            "category": "graphics",
+            "description": "Elegant beauty salon identity pairing a soft botanical mark with refined serif lettering.",
+            "url": null,
+            "media_path": "assets/graphics/luxeskin-logo.jpg",
+            "tags": "Logo, Beauty",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 44
+        },
+        {
+            "id": 23,
+            "seed_key": "graphics-ingoude",
+            "title": "Ingoude Kitchen — Restaurant Logo",
+            "category": "graphics",
+            "description": "Restaurant logo with a bold wordmark and a warm, playful food motif.",
+            "url": null,
+            "media_path": "assets/graphics/ingoude-kitchen-logo.jpg",
+            "tags": "Logo, Restaurant",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 45
+        },
+        {
+            "id": 24,
+            "seed_key": "va-executive-admin",
+            "title": "Executive Admin & Operations Workbooks",
+            "category": "va",
+            "description": "Built practical workbooks for budgeting, cost tracking, scheduling and multi-venture operations — structured for busy executives and small teams.",
+            "url": null,
+            "media_path": null,
+            "tags": "Spreadsheets, Operations, Reporting",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 50
+        },
+        {
+            "id": 25,
+            "seed_key": "va-sop-docs",
+            "title": "SOPs & Onboarding Documentation",
+            "category": "va",
+            "description": "Clear standard operating procedures, checklists and onboarding guides that keep teams consistent and make handovers painless.",
+            "url": null,
+            "media_path": null,
+            "tags": "Documentation, SOP, Onboarding",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 51
+        },
+        {
+            "id": 26,
+            "seed_key": "va-crm-onboarding",
+            "title": "CRM & Client Onboarding Automation",
+            "category": "va",
+            "description": "Designed repeatable onboarding flows and client tracking templates to organise follow-ups, documents and handoffs.",
+            "url": null,
+            "media_path": null,
+            "tags": "CRM, Workflow, Admin",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 52
+        },
+        {
+            "id": 27,
+            "seed_key": "va-research",
+            "title": "Market Intelligence & Research Briefs",
+            "category": "va",
+            "description": "Structured research briefings and weekly update decks that turn scattered information into decision-ready summaries.",
+            "url": null,
+            "media_path": null,
+            "tags": "Research, Briefings, Presentations",
+            "is_featured": false,
+            "is_visible": true,
+            "needs_url": false,
+            "sort_order": 53
+        }
+    ]
+}

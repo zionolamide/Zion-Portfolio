@@ -1,0 +1,27 @@
+# Static media only — never execute scripts or serve directory listings here.
+Options -Indexes
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+<IfModule mod_mime.c>
+    RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .cgi .pl .py .sh
+    RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
+    AddType image/svg+xml .svg
+</IfModule>
+
+<FilesMatch "\.(php|phtml|php[0-9]?|phar|cgi|pl|py|sh|asp|aspx|jsp|exe|bat|cmd|htaccess|htpasswd|ini|env|sql|md)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Cache-Control "public, max-age=2592000"
+</IfModule>
