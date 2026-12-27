@@ -7,7 +7,7 @@ import { uploadImageToStorage } from '@/lib/media';
 import { CATEGORY_KEYS } from '@/lib/constants';
 import { hasSupabaseEnv } from '@/lib/supabase/env';
 import { createServerSupabase } from '@/lib/supabase/server';
-import type { PortfolioCategory, PortfolioItem, Profile } from '@/lib/types';
+import type { PortfolioCategory, PortfolioItem } from '@/lib/types';
 import {
   isSafeHttpUrl,
   isValidEmail,
@@ -106,75 +106,109 @@ export async function updatePasswordAction(formData: FormData): Promise<void> {
 }
 
 /* --------------------------------------------------------------------------
- * Profile (hero / about / contact)
+ * Profile sections (hero / about / contact) — table: profile_sections
  * ----------------------------------------------------------------------- */
 
-export async function saveProfileAction(formData: FormData): Promise<void> {
+export async function saveProfileSectionAction(formData: FormData): Promise<void> {
   const { supabase } = await requireAdmin();
   const path = '/admin/content';
+  const sectionKey = field(formData, 'section_key');
 
-  const currentRes = await supabase.from('profile').select('*').eq('id', 1).maybeSingle();
-  const current = currentRes.data as Profile | null;
-  if (currentRes.error || !current) {
-    fail(path, currentRes.error?.message || 'Profile row is missing. Run supabase/seed.sql.');
+  if (!['hero', 'about', 'contact'].includes(sectionKey)) {
+    fail(path, 'Choose a valid profile section.');
   }
 
-  const input = {
-    full_name: field(formData, 'full_name'),
-    roles: field(formData, 'roles'),
-    hero_description: field(formData, 'hero_description'),
-    location: field(formData, 'location'),
-    email: field(formData, 'email'),
-    phone: field(formData, 'phone'),
-    linkedin_url: normalizeHttpUrl(field(formData, 'linkedin_url')),
-    github_url: normalizeHttpUrl(field(formData, 'github_url')),
-    about_degree: field(formData, 'about_degree'),
-    about_experience: field(formData, 'about_experience'),
-    about_projects: field(formData, 'about_projects'),
-    about_languages: field(formData, 'about_languages'),
-    about_availability: field(formData, 'about_availability'),
-    about_body: field(formData, 'about_body'),
-  };
+  const existingRes = await supabase
+    .from('profile_sections')
+    .select('*')
+    .eq('section_key', sectionKey)
+    .maybeSingle();
 
-  const required: Array<[keyof typeof input, string]> = [
-    ['full_name', 'Full name'],
-    ['roles', 'Roles line'],
-    ['hero_description', 'Hero description'],
-    ['location', 'Location'],
-    ['phone', 'Phone number'],
-    ['about_body', 'About text'],
-  ];
-  for (const [key, label] of required) {
-    if (!input[key]) fail(path, `${label} is required.`);
-  }
-  if (!isValidEmail(input.email)) fail(path, 'Enter a valid contact email address.');
-  if (input.linkedin_url && !isSafeHttpUrl(input.linkedin_url)) {
-    fail(path, 'The LinkedIn URL is not valid.');
-  }
-  if (input.github_url && !isSafeHttpUrl(input.github_url)) {
-    fail(path, 'The GitHub URL is not valid.');
+  const existing = existingRes.data as
+    | { id: number; title: string; subtitle: string; body: string; details: Record<string, unknown> | null }
+    | null;
+  if (existingRes.error || !existing) {
+    fail(path, existingRes.error?.message || 'Profile section is missing. Run supabase/seed.sql.');
   }
 
-  let heroImage = checkbox(formData, 'remove_hero_image') ? '' : current.hero_image;
-  let aboutImage = checkbox(formData, 'remove_about_image') ? '' : current.about_image;
+  const details: Record<string, unknown> = { ...(existing.details ?? {}) };
+  const title = field(formData, 'title');
+  const subtitle = field(formData, 'subtitle');
+  const body = field(formData, 'body');
+  let updates: Record<string, unknown>;
 
-  try {
-    const heroFile = fileField(formData, 'hero_image_file');
-    if (heroFile) heroImage = await uploadImageToStorage(supabase, heroFile, 'pictures');
-    const aboutFile = fileField(formData, 'about_image_file');
-    if (aboutFile) aboutImage = await uploadImageToStorage(supabase, aboutFile, 'pictures');
-  } catch (error) {
-    fail(path, errorMessage(error, 'Image upload failed.'));
+  if (sectionKey === 'hero') {
+    const location = field(formData, 'location');
+    const email = field(formData, 'email');
+    const phone = field(formData, 'phone');
+    const linkedinUrl = normalizeHttpUrl(field(formData, 'linkedin_url'));
+    const githubUrl = normalizeHttpUrl(field(formData, 'github_url'));
+
+    if (!title) fail(path, 'Full name is required.');
+    if (!subtitle) fail(path, 'Roles line is required.');
+    if (!body) fail(path, 'Hero description is required.');
+    if (!location) fail(path, 'Location is required.');
+    if (!phone) fail(path, 'Phone number is required.');
+    if (!isValidEmail(email)) fail(path, 'Enter a valid contact email address.');
+    if (linkedinUrl && !isSafeHttpUrl(linkedinUrl)) {
+      fail(path, 'The LinkedIn URL is not valid.');
+    }
+    if (githubUrl && !isSafeHttpUrl(githubUrl)) {
+      fail(path, 'The GitHub URL is not valid.');
+    }
+
+    details.location = location;
+    details.email = email;
+    details.phone = phone;
+    details.linkedin_url = linkedinUrl;
+    details.github_url = githubUrl;
+
+    if (checkbox(formData, 'remove_hero_image')) {
+      details.hero_image = '';
+    }
+    try {
+      const heroFile = fileField(formData, 'hero_image_file');
+      if (heroFile) {
+        details.hero_image = await uploadImageToStorage(supabase, heroFile, 'pictures');
+      }
+    } catch (error) {
+      fail(path, errorMessage(error, 'Image upload failed.'));
+    }
+
+    updates = { title, subtitle, body, details };
+  } else if (sectionKey === 'about') {
+    if (!title) fail(path, 'About heading is required.');
+    if (!body) fail(path, 'About text is required.');
+
+    details.about_degree = field(formData, 'about_degree');
+    details.about_experience = field(formData, 'about_experience');
+    details.about_projects = field(formData, 'about_projects');
+    details.about_languages = field(formData, 'about_languages');
+    details.about_availability = field(formData, 'about_availability');
+
+    if (checkbox(formData, 'remove_about_image')) {
+      details.about_image = '';
+    }
+    try {
+      const aboutFile = fileField(formData, 'about_image_file');
+      if (aboutFile) {
+        details.about_image = await uploadImageToStorage(supabase, aboutFile, 'pictures');
+      }
+    } catch (error) {
+      fail(path, errorMessage(error, 'Image upload failed.'));
+    }
+
+    updates = { title, body, details };
+  } else {
+    if (!title) fail(path, 'Contact heading is required.');
+    if (!subtitle) fail(path, 'Contact subheading is required.');
+    updates = { title, subtitle };
   }
 
   const { error } = await supabase
-    .from('profile')
-    .update({
-      ...input,
-      hero_image: heroImage,
-      about_image: aboutImage,
-    })
-    .eq('id', 1);
+    .from('profile_sections')
+    .update(updates)
+    .eq('section_key', sectionKey);
   if (error) fail(path, error.message);
 
   revalidatePath('/');
@@ -182,48 +216,53 @@ export async function saveProfileAction(formData: FormData): Promise<void> {
 }
 
 /* --------------------------------------------------------------------------
- * Skills
+ * Skills — table: skills (one row per skill)
  * ----------------------------------------------------------------------- */
 
-export async function saveSkillGroupAction(formData: FormData): Promise<void> {
+export async function saveSkillAction(formData: FormData): Promise<void> {
   const { supabase } = await requireAdmin();
-  const path = '/admin/skills';
   const id = integer(formData, 'id');
-  const title = field(formData, 'title');
+  const formPath = id > 0 ? `/admin/skills?edit=${id}` : '/admin/skills?new=1';
+
+  const category = field(formData, 'category');
+  const name = field(formData, 'name');
   const sortOrder = integer(formData, 'sort_order');
-  const items = Array.from(
-    new Set(
-      field(formData, 'items')
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean),
-    ),
-  );
+  const isVisible = checkbox(formData, 'is_visible');
 
-  if (!title || items.length === 0) {
-    fail(path, 'A skill group needs a title and at least one item.');
+  if (!category || !name) {
+    fail(formPath, 'Category and skill name are required.');
   }
-  if (title.length > 120) {
-    fail(path, 'Skill group title must be 120 characters or fewer.');
+  if (category.length > 120) {
+    fail(formPath, 'Category must be 120 characters or fewer.');
+  }
+  if (name.length > 160) {
+    fail(formPath, 'Skill name must be 160 characters or fewer.');
   }
 
-  const payload = { title, items: items.join('\n'), sort_order: sortOrder };
+  const payload = { category, name, sort_order: sortOrder, is_visible: isVisible };
   const { error } =
     id > 0
-      ? await supabase.from('skill_groups').update(payload).eq('id', id)
-      : await supabase.from('skill_groups').insert(payload);
-  if (error) fail(path, error.message);
+      ? await supabase.from('skills').update(payload).eq('id', id)
+      : await supabase.from('skills').insert(payload);
+  if (error) {
+    fail(
+      formPath,
+      error.message.toLowerCase().includes('duplicate')
+        ? 'That skill already exists in this category.'
+        : error.message,
+    );
+  }
 
   revalidatePath('/');
-  succeed(path, 'saved');
+  succeed('/admin/skills', id > 0 ? 'saved' : 'created');
 }
 
-export async function deleteSkillGroupAction(formData: FormData): Promise<void> {
+export async function deleteSkillAction(formData: FormData): Promise<void> {
   const { supabase } = await requireAdmin();
   const path = '/admin/skills';
   const id = integer(formData, 'id');
   if (id > 0) {
-    const { error } = await supabase.from('skill_groups').delete().eq('id', id);
+    const { error } = await supabase.from('skills').delete().eq('id', id);
     if (error) fail(path, error.message);
   }
   revalidatePath('/');
@@ -231,7 +270,7 @@ export async function deleteSkillGroupAction(formData: FormData): Promise<void> 
 }
 
 /* --------------------------------------------------------------------------
- * Services
+ * Services — table: services
  * ----------------------------------------------------------------------- */
 
 export async function saveServiceAction(formData: FormData): Promise<void> {
@@ -272,7 +311,7 @@ export async function deleteServiceAction(formData: FormData): Promise<void> {
 }
 
 /* --------------------------------------------------------------------------
- * Experience
+ * Experience — table: experience
  * ----------------------------------------------------------------------- */
 
 export async function saveExperienceAction(formData: FormData): Promise<void> {
@@ -285,6 +324,7 @@ export async function saveExperienceAction(formData: FormData): Promise<void> {
   const periodLabel = field(formData, 'period_label');
   const description = field(formData, 'description');
   const sortOrder = integer(formData, 'sort_order');
+  const isVisible = checkbox(formData, 'is_visible');
 
   if (!roleTitle || !company || !description) {
     fail(formPath, 'Role, company and description are required.');
@@ -296,11 +336,12 @@ export async function saveExperienceAction(formData: FormData): Promise<void> {
     period_label: periodLabel,
     description,
     sort_order: sortOrder,
+    is_visible: isVisible,
   };
   const { error } =
     id > 0
-      ? await supabase.from('experiences').update(payload).eq('id', id)
-      : await supabase.from('experiences').insert(payload);
+      ? await supabase.from('experience').update(payload).eq('id', id)
+      : await supabase.from('experience').insert(payload);
   if (error) fail(formPath, error.message);
 
   revalidatePath('/');
@@ -312,7 +353,7 @@ export async function deleteExperienceAction(formData: FormData): Promise<void> 
   const path = '/admin/experience';
   const id = integer(formData, 'id');
   if (id > 0) {
-    const { error } = await supabase.from('experiences').delete().eq('id', id);
+    const { error } = await supabase.from('experience').delete().eq('id', id);
     if (error) fail(path, error.message);
   }
   revalidatePath('/');
@@ -320,7 +361,7 @@ export async function deleteExperienceAction(formData: FormData): Promise<void> 
 }
 
 /* --------------------------------------------------------------------------
- * Education
+ * Education — table: education
  * ----------------------------------------------------------------------- */
 
 export async function saveEducationAction(formData: FormData): Promise<void> {
@@ -333,6 +374,7 @@ export async function saveEducationAction(formData: FormData): Promise<void> {
   const periodLabel = field(formData, 'period_label');
   const details = field(formData, 'details');
   const sortOrder = integer(formData, 'sort_order');
+  const isVisible = checkbox(formData, 'is_visible');
 
   if (!degree || !institution) {
     fail(formPath, 'Degree and institution are required.');
@@ -344,6 +386,7 @@ export async function saveEducationAction(formData: FormData): Promise<void> {
     period_label: periodLabel,
     details,
     sort_order: sortOrder,
+    is_visible: isVisible,
   };
   const { error } =
     id > 0
@@ -368,7 +411,7 @@ export async function deleteEducationAction(formData: FormData): Promise<void> {
 }
 
 /* --------------------------------------------------------------------------
- * Portfolio
+ * Portfolio — table: portfolio_items (+ Storage bucket: portfolio-assets)
  * ----------------------------------------------------------------------- */
 
 export async function savePortfolioItemAction(formData: FormData): Promise<void> {
@@ -495,7 +538,7 @@ export async function deletePortfolioItemAction(formData: FormData): Promise<voi
 }
 
 /* --------------------------------------------------------------------------
- * Inquiries
+ * Inquiries — table: inquiries
  * ----------------------------------------------------------------------- */
 
 export async function setInquiryReadAction(formData: FormData): Promise<void> {

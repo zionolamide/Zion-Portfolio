@@ -87,15 +87,16 @@ export default async function AdminAccountPage({ searchParams }: AccountPageProp
             </li>
             <li>
               Row Level Security is enabled on every table: public reads see only{' '}
-              <code>is_visible = true</code> portfolio rows; hidden drafts are admin-only.
+              <code>is_visible = true</code> rows; hidden drafts/flyers are admin-only.
             </li>
             <li>
-              Contact messages are inserted through the <code>submit_inquiry</code> security-definer
-              RPC (validated + rate limited); the <code>inquiries</code> table itself is admin-only.
+              Contact messages insert directly into <code>public.inquiries</code> through{' '}
+              <code>/api/contact</code>; RLS allows validated public inserts and admin-only reads.
             </li>
             <li>
               Uploads are validated server-side (type, extension, magic bytes) and resized/compressed
-              with Sharp before reaching Supabase Storage; the bucket allows admin-only writes.
+              with Sharp before reaching the <code>portfolio-assets</code> Storage bucket; writes are
+              admin-only via <code>public.is_admin()</code>.
             </li>
             <li>
               <code>SUPABASE_SERVICE_ROLE_KEY</code> is optional and must stay server-only — never

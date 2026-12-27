@@ -8,6 +8,33 @@ export type PortfolioCategory =
 
 export type FilterKey = 'all' | 'web' | 'graphics' | 'video-social' | 'va-writing';
 
+export type ProfileSectionKey = 'hero' | 'about' | 'contact';
+
+/** Raw row from public.profile_sections */
+export interface ProfileSectionRow {
+  id: number;
+  section_key: ProfileSectionKey;
+  title: string;
+  subtitle: string;
+  body: string;
+  details: Record<string, unknown> | null;
+  is_visible: boolean;
+  sort_order: number;
+}
+
+/** Raw row from public.skills (one row per skill) */
+export interface SkillRow {
+  id: number;
+  category: string;
+  name: string;
+  sort_order: number;
+  is_visible: boolean;
+}
+
+/**
+ * Normalised profile used by the public components (derived from
+ * profile_sections so the design/templates stay simple).
+ */
 export interface Profile {
   id: number;
   full_name: string;
@@ -26,8 +53,12 @@ export interface Profile {
   about_languages: string;
   about_availability: string;
   about_body: string;
+  about_heading: string;
+  contact_heading: string;
+  contact_subtext: string;
 }
 
+/** Grouped skill shape consumed by the public Skills section */
 export interface SkillGroup {
   id: number;
   title: string;
@@ -50,6 +81,7 @@ export interface Experience {
   period_label: string;
   description: string;
   sort_order: number;
+  is_visible: boolean;
 }
 
 export interface Education {
@@ -59,11 +91,11 @@ export interface Education {
   period_label: string;
   details: string;
   sort_order: number;
+  is_visible: boolean;
 }
 
 export interface PortfolioItem {
   id: number;
-  seed_key?: string | null;
   title: string;
   category: PortfolioCategory;
   description: string | null;

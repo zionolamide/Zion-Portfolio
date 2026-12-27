@@ -165,7 +165,7 @@ export default async function AdminOverviewPage({ searchParams }: OverviewPagePr
           </div>
           <p className="hint">
             Media uploaded in the admin panel is stored in Supabase Storage (bucket{' '}
-            <code>assets</code>); seeded media is served from <code>public/assets/</code>.
+            <code>portfolio-assets</code>); seeded media is served from <code>public/assets/</code>.
           </p>
         </section>
       </div>

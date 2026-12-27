@@ -43,6 +43,7 @@ export default async function AdminEducationPage({ searchParams }: EducationPage
       period_label: '',
       details: '',
       sort_order: nextOrder,
+      is_visible: true,
     };
   }
 
@@ -106,6 +107,15 @@ export default async function AdminEducationPage({ searchParams }: EducationPage
               <span>Order</span>
               <input type="number" name="sort_order" defaultValue={editing.sort_order} />
             </label>
+            <label className="check field--wide">
+              <input
+                type="checkbox"
+                name="is_visible"
+                value="1"
+                defaultChecked={editing.is_visible}
+              />
+              <span>Visible on the public site</span>
+            </label>
             <label className="field field--wide">
               <span>Details</span>
               <textarea name="details" rows={4} defaultValue={editing.details} />
@@ -135,6 +145,7 @@ export default async function AdminEducationPage({ searchParams }: EducationPage
               <tr>
                 <th>Order</th>
                 <th>Qualification</th>
+                <th>Visibility</th>
                 <th className="cell-actions">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -150,6 +161,13 @@ export default async function AdminEducationPage({ searchParams }: EducationPage
                       {entry.institution}
                       {entry.period_label.trim() !== '' ? ` · ${entry.period_label}` : ''}
                     </p>
+                  </td>
+                  <td>
+                    <span
+                      className={`badge ${entry.is_visible ? 'badge--success' : 'badge--muted'}`}
+                    >
+                      {entry.is_visible ? 'Visible' : 'Hidden'}
+                    </span>
                   </td>
                   <td className="cell-actions">
                     <a

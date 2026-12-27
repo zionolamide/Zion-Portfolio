@@ -18,7 +18,7 @@ export default async function AdminExperiencePage({ searchParams }: ExperiencePa
   const error = firstParam(sp.error) || undefined;
 
   const res = await supabase
-    .from('experiences')
+    .from('experience')
     .select('*')
     .order('sort_order', { ascending: true })
     .order('id', { ascending: true });
@@ -43,6 +43,7 @@ export default async function AdminExperiencePage({ searchParams }: ExperiencePa
       period_label: '',
       description: '',
       sort_order: nextOrder,
+      is_visible: true,
     };
   }
 
@@ -106,6 +107,15 @@ export default async function AdminExperiencePage({ searchParams }: ExperiencePa
               <span>Order</span>
               <input type="number" name="sort_order" defaultValue={editing.sort_order} />
             </label>
+            <label className="check field--wide">
+              <input
+                type="checkbox"
+                name="is_visible"
+                value="1"
+                defaultChecked={editing.is_visible}
+              />
+              <span>Visible on the public site</span>
+            </label>
             <label className="field field--wide">
               <span>Description</span>
               <textarea
@@ -141,6 +151,7 @@ export default async function AdminExperiencePage({ searchParams }: ExperiencePa
                 <th>Order</th>
                 <th>Role &amp; company</th>
                 <th>Period</th>
+                <th>Visibility</th>
                 <th className="cell-actions">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -157,6 +168,13 @@ export default async function AdminExperiencePage({ searchParams }: ExperiencePa
                     </p>
                   </td>
                   <td className="cell-nowrap">{experience.period_label}</td>
+                  <td>
+                    <span
+                      className={`badge ${experience.is_visible ? 'badge--success' : 'badge--muted'}`}
+                    >
+                      {experience.is_visible ? 'Visible' : 'Hidden'}
+                    </span>
+                  </td>
                   <td className="cell-actions">
                     <a
                       className="btn btn--ghost btn--sm"

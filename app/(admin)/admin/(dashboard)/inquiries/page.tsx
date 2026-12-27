@@ -73,7 +73,7 @@ export default async function AdminInquiriesPage({ searchParams }: InquiriesPage
       <div className="page-actions">
         <p className="hint panel-intro">
           <strong>{unread}</strong> unread of <strong>{total}</strong> total inquiries. Messages are
-          stored in Supabase (submitted through the <code>submit_inquiry</code> RPC).
+          stored in <code>public.inquiries</code> (validated inserts from the public contact form).
         </p>
         {unread > 0 ? (
           <form method="post" action={markAllInquiriesReadAction} className="inline-form">

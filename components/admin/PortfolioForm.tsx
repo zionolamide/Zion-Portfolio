@@ -139,7 +139,7 @@ export function PortfolioForm({ item, error }: PortfolioFormProps) {
           </label>
           <p className="hint">
             JPG, PNG or WebP — max 8 MB, resized to 1920px and compressed to WebP. Uploaded to the
-            Supabase Storage <code>assets</code> bucket under <code>pictures/</code>,{' '}
+            Supabase Storage <code>portfolio-assets</code> bucket under <code>pictures/</code>,{' '}
             <code>graphics/</code>, <code>va/</code> or <code>previews/</code>.
           </p>
           {mediaUrl ? (

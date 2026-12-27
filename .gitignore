@@ -1,4 +1,4 @@
-# Workspace dependencies and build output
+# Dependencies / build output
 node_modules/
 .next/
 out/
@@ -13,19 +13,17 @@ coverage/
 .env.*
 !.env.example
 
-# Local tooling / editor
+# Editor / tooling
 .commandcode/
 .idea/
 .vscode/
 .DS_Store
 Thumbs.db
 
-# PHP build-only generated manifest
-database/media-manifest.json
-
-# Legacy source media (raw photos, resumes, PDFs, spreadsheets, decks — never commit)
+# Legacy local media and private/draft documents (never commit)
 /projects/
 /pictures/
+/assets/
 *.pdf
 *.xlsx
 *.xls
@@ -33,14 +31,5 @@ database/media-manifest.json
 *.doc
 *.pptx
 *.ppt
-
-# Local PHP media folders (contain drafts/private flyers).
-# The clean, public media lives under public/assets/ and IS committed.
-/assets/pictures/
-/assets/graphics/
-/assets/va/
-/assets/previews/
-
-# Test / temporary artefacts
 *.tmp
 *.bak

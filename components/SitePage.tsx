@@ -280,7 +280,7 @@ export function SitePage({ data, contact, contactReason }: SitePageProps) {
             <div className="about-copy">
               <div className="section-head section-head--left reveal">
                 <p className="eyebrow">About me</p>
-                <h2>A developer-designer who sees the whole picture.</h2>
+                <h2>{profile.about_heading}</h2>
               </div>
 
               <div className="about-body reveal">
@@ -798,11 +798,8 @@ export function SitePage({ data, contact, contactReason }: SitePageProps) {
             <div className="contact-shell reveal">
               <div className="contact-panel">
                 <p className="eyebrow eyebrow--light">Contact</p>
-                <h2>Have a project in mind? Let&apos;s build something great.</h2>
-                <p className="contact-panel__sub">
-                  Tell me about your website, brand or content goals — I usually reply within one
-                  business day.
-                </p>
+                <h2>{profile.contact_heading}</h2>
+                <p className="contact-panel__sub">{profile.contact_subtext}</p>
 
                 <ul className="contact-list">
                   <li>

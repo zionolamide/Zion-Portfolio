@@ -5,10 +5,3 @@ out
 dist
 coverage
 public
-assets
-projects
-pictures
-admin
-config
-database
-next.config.mjs

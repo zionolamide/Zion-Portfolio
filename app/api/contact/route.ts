@@ -60,7 +60,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   }
 
   const name = field('name');
-  const email = field('email');
+  const email = field('email').toLowerCase();
   const message = field('message');
 
   let validationError = '';
@@ -87,38 +87,38 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   }
 
   const forwarded = request.headers.get('x-forwarded-for') ?? '';
-  const ip = (forwarded.split(',')[0]?.trim() || request.headers.get('x-real-ip')?.trim() || '').slice(
-    0,
-    45,
-  );
+  const ip = (
+    forwarded.split(',')[0]?.trim() ||
+    request.headers.get('x-real-ip')?.trim() ||
+    ''
+  ).slice(0, 45);
   const userAgent = (request.headers.get('user-agent') ?? '').slice(0, 255);
 
   try {
     const supabase = createPublicSupabase();
-    const { error } = await supabase.rpc('submit_inquiry', {
-      p_name: name,
-      p_email: email,
-      p_message: message,
-      p_ip: ip || null,
-      p_user_agent: userAgent || null,
+
+    // Inserts directly into public.inquiries; RLS allows validated public
+    // inserts (and admin-only reads), so no select is returned here.
+    const { error } = await supabase.from('inquiries').insert({
+      name,
+      email,
+      message,
+      ip_address: ip || null,
+      user_agent: userAgent || null,
+      is_read: false,
     });
 
     if (error) {
       const dbMessage = error.message ?? '';
-      if (dbMessage.includes('RATE_LIMIT')) {
-        const rateMessage =
-          'You have sent several messages recently. Please try again in a few minutes.';
-        return wantsJsonResponse
-          ? jsonReply({ ok: false, message: rateMessage }, 429)
-          : redirectWith(request, 'contact=error&reason=rate');
-      }
-      if (dbMessage.includes('INVALID_')) {
+      const looksLikeValidation =
+        /violates check constraint|violates row-level security|invalid input/i.test(dbMessage);
+      if (looksLikeValidation) {
         const invalidMessage = 'Please check your name, email and message and try again.';
         return wantsJsonResponse
           ? jsonReply({ ok: false, message: invalidMessage }, 400)
           : redirectWith(request, 'contact=error&reason=validation');
       }
-      console.error('Contact RPC failed:', dbMessage);
+      console.error('Inquiry insert failed:', dbMessage);
       const serverMessage =
         'Something went wrong sending your message. Please email me directly instead.';
       return wantsJsonResponse

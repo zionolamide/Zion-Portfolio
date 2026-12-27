@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import { getSiteUrl } from '@/lib/utils';
+import './site.css';
 
 const siteUrl = getSiteUrl();
 
@@ -46,9 +47,8 @@ export default function SiteRootLayout({ children }: { children: React.ReactNode
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
           rel="stylesheet"
         />
-        <link rel="stylesheet" href="/assets/css/site.css" />
       </head>
-      <body className="site-body">
+      <body className="site-body antialiased">
         {children}
         <Script src="/assets/js/site.js" strategy="afterInteractive" />
       </body>

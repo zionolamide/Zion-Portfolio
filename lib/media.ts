@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { slugify } from './utils';
 
-const BUCKET = 'assets';
+const BUCKET = 'portfolio-assets';
 const FOLDERS = new Set(['pictures', 'graphics', 'va', 'previews']);
 const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 
@@ -42,7 +42,7 @@ function hasValidSignature(buffer: Buffer, mime: string): boolean {
 
 /**
  * Validate + optimise an uploaded image (max 1920px, WebP q82) and store it
- * in the Supabase Storage `assets` bucket at <folder>/<slug>-<random>.webp.
+ * in the Supabase Storage `portfolio-assets` bucket at <folder>/<slug>-<random>.webp.
  * Returns the public URL to save in `media_path`.
  */
 export async function uploadImageToStorage(
