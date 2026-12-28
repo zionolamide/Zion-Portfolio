@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Icon } from '@/components/Icon';
 import type { ContactStatus } from '@/lib/types';
 
 interface ContactFormProps {
@@ -12,6 +11,9 @@ interface ApiReply {
   ok?: boolean;
   message?: string;
 }
+
+const inputClass =
+  'mt-2 w-full border-b border-neutral-300 bg-transparent px-0 py-2 text-sm text-[#111318] placeholder:text-neutral-400 transition-colors focus:border-[#111318] focus:outline-none';
 
 export function ContactForm({ initialStatus = null }: ContactFormProps) {
   const [status, setStatus] = useState<ContactStatus | null>(initialStatus);
@@ -37,7 +39,8 @@ export function ContactForm({ initialStatus = null }: ContactFormProps) {
         form.reset();
         setStatus({
           type: 'success',
-          message: payload.message || 'Thanks! Your message has been sent — I will get back to you soon.',
+          message:
+            payload.message || 'Thanks! Your message has been sent. I will get back to you soon.',
         });
       } else {
         setStatus({
@@ -50,7 +53,7 @@ export function ContactForm({ initialStatus = null }: ContactFormProps) {
     } catch {
       setStatus({
         type: 'error',
-        message: 'Network error — please try again or email me directly.',
+        message: 'Network error. Please try again or email me directly.',
       });
     } finally {
       setSubmitting(false);
@@ -60,30 +63,29 @@ export function ContactForm({ initialStatus = null }: ContactFormProps) {
   return (
     <>
       {status ? (
-        <div
-          className={`form-alert form-alert--${status.type}`}
+        <p
+          className={`mb-7 border-l-2 py-1 pl-4 text-sm ${
+            status.type === 'error'
+              ? 'border-red-700 text-red-800'
+              : 'border-emerald-600 text-emerald-800'
+          }`}
           role={status.type === 'error' ? 'alert' : 'status'}
         >
           {status.message}
-        </div>
+        </p>
       ) : null}
 
-      <form
-        method="post"
-        action="/api/contact"
-        className="contact-form"
-        onSubmit={handleSubmit}
-      >
-        <div className="hp-field" aria-hidden="true">
+      <form method="post" action="/api/contact" className="space-y-7" onSubmit={handleSubmit}>
+        <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
           <label>
             Website
             <input type="text" name="website" tabIndex={-1} autoComplete="off" />
           </label>
         </div>
 
-        <div className="field-row">
-          <label className="field">
-            <span>Your name</span>
+        <div className="grid gap-7 sm:grid-cols-2">
+          <label className="block">
+            <span className="text-xs uppercase tracking-[0.14em] text-neutral-500">Your name</span>
             <input
               type="text"
               name="name"
@@ -91,10 +93,13 @@ export function ContactForm({ initialStatus = null }: ContactFormProps) {
               maxLength={100}
               autoComplete="name"
               placeholder="Your full name"
+              className={inputClass}
             />
           </label>
-          <label className="field">
-            <span>Email address</span>
+          <label className="block">
+            <span className="text-xs uppercase tracking-[0.14em] text-neutral-500">
+              Email address
+            </span>
             <input
               type="email"
               name="email"
@@ -102,32 +107,36 @@ export function ContactForm({ initialStatus = null }: ContactFormProps) {
               maxLength={190}
               autoComplete="email"
               placeholder="you@company.com"
+              className={inputClass}
             />
           </label>
         </div>
 
-        <label className="field">
-          <span>Message</span>
+        <label className="block">
+          <span className="text-xs uppercase tracking-[0.14em] text-neutral-500">Message</span>
           <textarea
             name="message"
             rows={5}
             required
             minLength={10}
             maxLength={5000}
-            placeholder="Tell me a little about your project, timeline and goals..."
+            placeholder="Tell me about your project, timeline and goals."
+            className={`${inputClass} resize-y`}
           />
         </label>
 
-        <button
-          type="submit"
-          className="btn btn--primary btn--lg btn--block"
-          disabled={submitting}
-        >
-          {submitting ? 'Sending…' : 'Send message'} <Icon name="arrow" size={18} />
-        </button>
-        <p className="form-note">
-          Your details are only used to reply to your inquiry. No spam, ever.
-        </p>
+        <div className="flex flex-wrap items-center gap-5">
+          <button
+            type="submit"
+            disabled={submitting}
+            className="inline-flex items-center justify-center rounded-full bg-[#6D4AFF] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#5736E8] disabled:opacity-60"
+          >
+            {submitting ? 'Sending...' : 'Send message'}
+          </button>
+          <p className="text-xs leading-5 text-neutral-500">
+            Your details are only used to reply to your inquiry. No spam, ever.
+          </p>
+        </div>
       </form>
     </>
   );

@@ -1,51 +1,64 @@
 import { redirect } from 'next/navigation';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { hasSupabaseEnv } from './supabase/env';
 import { createServerSupabase } from './supabase/server';
+import { createServiceSupabase } from './supabase/service';
+
+export interface AdminUser {
+  id: string;
+  email?: string | null;
+}
 
 export interface AdminContext {
-  supabase: Awaited<ReturnType<typeof createServerSupabase>>;
-  user: { id: string; email?: string | null } | null;
+  /** Data client: service role when configured (server-only), otherwise the admin's session client. */
+  supabase: SupabaseClient;
+  /** Session-bound client used for auth operations (sign out, password update). */
+  authSupabase: SupabaseClient;
+  user: AdminUser | null;
   isAdmin: boolean;
 }
 
 export async function getAdminContext(): Promise<AdminContext> {
   if (!hasSupabaseEnv()) {
-    return {
-      supabase: null as unknown as AdminContext['supabase'],
-      user: null,
-      isAdmin: false,
-    };
+    const empty = null as unknown as SupabaseClient;
+    return { supabase: empty, authSupabase: empty, user: null, isAdmin: false };
   }
 
   try {
-    const supabase = await createServerSupabase();
+    const authSupabase = await createServerSupabase();
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await authSupabase.auth.getUser();
 
     if (!user) {
-      return { supabase, user: null, isAdmin: false };
+      return { supabase: authSupabase, authSupabase, user: null, isAdmin: false };
     }
 
-    const { data, error } = await supabase.rpc('is_admin');
-    return { supabase, user: { id: user.id, email: user.email }, isAdmin: !error && data === true };
+    const { data, error } = await authSupabase.rpc('is_admin');
+    const isAdmin = !error && data === true;
+    const adminUser = { id: user.id, email: user.email };
+
+    if (!isAdmin) {
+      return { supabase: authSupabase, authSupabase, user: adminUser, isAdmin: false };
+    }
+
+    const dataClient = createServiceSupabase() ?? authSupabase;
+    return { supabase: dataClient, authSupabase, user: adminUser, isAdmin: true };
   } catch (error) {
     console.error('Admin auth context failed:', error);
-    return {
-      supabase: null as unknown as AdminContext['supabase'],
-      user: null,
-      isAdmin: false,
-    };
+    const empty = null as unknown as SupabaseClient;
+    return { supabase: empty, authSupabase: empty, user: null, isAdmin: false };
   }
 }
 
 export async function requireAdmin(): Promise<{
-  supabase: AdminContext['supabase'];
-  user: { id: string; email?: string | null };
+  supabase: SupabaseClient;
+  authSupabase: SupabaseClient;
+  user: AdminUser;
 }> {
   if (!hasSupabaseEnv()) redirect('/admin/login');
   const context = await getAdminContext();
   if (!context.user) redirect('/admin/login');
   if (!context.isAdmin) redirect('/admin/login?reason=not-admin');
-  return { supabase: context.supabase, user: context.user };
+  return { supabase: context.supabase, authSupabase: context.authSupabase, user: context.user };
 }

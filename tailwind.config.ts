@@ -2,14 +2,14 @@ import type { Config } from 'tailwindcss';
 
 const config: Config = {
   content: [
-    './app/**/*.{ts,tsx}',
+    './src/**/*.{ts,tsx}',
     './components/**/*.{ts,tsx}',
     './lib/**/*.{ts,tsx}',
   ],
   theme: {
     extend: {
       colors: {
-        canvas: '#F7F7FA',
+        canvas: '#FAFAFA',
         surface: '#FFFFFF',
         ink: '#111318',
         'ink-soft': '#2B2F3A',
@@ -25,13 +25,20 @@ const config: Config = {
         'line-soft': '#EEEEF4',
       },
       fontFamily: {
-        display: [
-          '"Plus Jakarta Sans"',
+        sans: [
           'Inter',
           'system-ui',
           '-apple-system',
           '"Segoe UI"',
+          'Roboto',
           'sans-serif',
+        ],
+        serif: ['"Instrument Serif"', 'Georgia', 'Cambria', 'serif'],
+        display: [
+          '"Instrument Serif"',
+          'Georgia',
+          'Cambria',
+          'serif',
         ],
         body: [
           'Inter',

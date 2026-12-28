@@ -1,12 +1,10 @@
 import { ContactForm } from '@/components/ContactForm';
-import { Icon } from '@/components/Icon';
-import { FILTER_DEFINITIONS, SERVICE_ICONS } from '@/lib/constants';
+import { FILTER_DEFINITIONS } from '@/lib/constants';
 import type { ContactStatus, PortfolioItem, SiteData } from '@/lib/types';
 import {
   filterGroup,
   linkDomain,
   linkPlatform,
-  platformIconName,
   resolveMediaUrl,
   safeUrl,
   splitLines,
@@ -56,9 +54,17 @@ function AboutParagraphs({ text }: { text: string }) {
   );
 }
 
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="font-serif text-4xl leading-none tracking-tight text-[#111318] sm:text-5xl">
+      {children}
+    </h2>
+  );
+}
+
 export function SitePage({ data, contact, contactReason }: SitePageProps) {
-  const { profile, skill_groups, experiences, education } = data;
-  const visibleServices = data.services.filter((service) => service.is_visible);
+  const { profile, skill_groups, services, experiences, education } = data;
+  const visibleServices = services.filter((service) => service.is_visible);
   const visibleItems = data.portfolio_items.filter((item) => item.is_visible);
 
   const groups: Record<string, PortfolioItem[]> = {
@@ -93,7 +99,7 @@ export function SitePage({ data, contact, contactReason }: SitePageProps) {
   if (contact === 'success') {
     contactStatus = {
       type: 'success',
-      message: 'Thanks! Your message has been sent — I will get back to you soon.',
+      message: 'Thanks! Your message has been sent. I will get back to you soon.',
     };
   } else if (contact === 'error') {
     contactStatus = {
@@ -102,422 +108,452 @@ export function SitePage({ data, contact, contactReason }: SitePageProps) {
     };
   }
 
+  const navLinkClass =
+    'px-2 py-2 text-sm text-neutral-600 transition-colors hover:text-[#111318] md:px-0 md:py-0';
+
   return (
-    <>
-      <a className="skip-link" href="#main">
+    <div className="min-h-screen bg-[#FAFAFA] text-[#111318]">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:bg-[#111318] focus:px-4 focus:py-2 focus:text-sm focus:text-white"
+      >
         Skip to content
       </a>
 
-      <header className="site-header" data-site-header="">
-        <div className="container header-inner">
-          <a className="brand" href="#home" aria-label={`${profile.full_name} — home`}>
-            <span className="brand-mark" aria-hidden="true">
-              TZ
-            </span>
-            <span className="brand-text">
-              <strong>{profile.full_name}</strong>
-              <small>Web · Design · Content</small>
-            </span>
+      <header
+        data-site-header=""
+        className="sticky top-0 z-50 border-b border-neutral-200 bg-[#FAFAFA]/90 backdrop-blur-md transition-colors"
+      >
+        <div className="relative mx-auto flex w-full max-w-6xl items-center justify-between gap-6 px-5 py-4 sm:px-8">
+          <a href="#home" className="font-serif text-xl leading-none tracking-tight">
+            {profile.full_name}
           </a>
 
-          <nav className="site-nav" id="site-nav" aria-label="Primary navigation">
-            <a href="#work">Work</a>
-            <a href="#about">About</a>
-            <a href="#skills">Skills</a>
-            <a href="#services">Services</a>
-            <a href="#experience">Experience</a>
-            <a href="#contact">Contact</a>
-            <a className="btn btn--primary btn--sm" href="#contact">
+          <nav
+            id="site-nav"
+            aria-label="Primary navigation"
+            className="hidden items-center gap-7 text-sm md:flex"
+          >
+            <a className={navLinkClass} href="#work">
+              Work
+            </a>
+            <a className={navLinkClass} href="#about">
+              About
+            </a>
+            <a className={navLinkClass} href="#skills">
+              Skills
+            </a>
+            <a className={navLinkClass} href="#services">
+              Services
+            </a>
+            <a className={navLinkClass} href="#experience">
+              Experience
+            </a>
+            <a className={navLinkClass} href="#contact">
+              Contact
+            </a>
+            <a
+              className="inline-flex items-center justify-center rounded-full bg-[#6D4AFF] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#5736E8]"
+              href="#contact"
+            >
               Let&apos;s talk
             </a>
           </nav>
 
           <button
             type="button"
-            className="nav-toggle"
+            className="inline-flex h-9 w-9 flex-col items-center justify-center gap-[5px] border border-neutral-300 md:hidden"
             aria-expanded={false}
             aria-controls="site-nav"
             aria-label="Open navigation menu"
             data-nav-toggle=""
           >
-            <span />
-            <span />
-            <span />
+            <span className="h-px w-4 bg-[#111318]" />
+            <span className="h-px w-4 bg-[#111318]" />
           </button>
         </div>
       </header>
 
       <main id="main">
         {/* HERO */}
-        <section className="hero" id="home">
-          <div className="hero-glow hero-glow--one" aria-hidden="true" />
-          <div className="hero-glow hero-glow--two" aria-hidden="true" />
-          <div className="container hero-grid">
-            <div className="hero-copy">
-              <p className="hero-badge">
-                <span className="status-dot" aria-hidden="true" /> Available for remote work &amp;
-                freelance
-              </p>
-              <h1 className="hero-title">{profile.full_name}</h1>
-              <p className="hero-roles">{profile.roles}</p>
-              <p className="hero-desc">{profile.hero_description}</p>
-              <p className="hero-location">
-                <Icon name="pin" size={18} />
-                <span>{profile.location}</span>
+        <section id="home" className="scroll-mt-24 border-b border-neutral-200">
+          <div className="mx-auto grid w-full max-w-6xl gap-12 px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20 md:grid-cols-[1.15fr_0.85fr] md:items-end">
+            <div>
+              <p className="mb-8 inline-flex items-center gap-2 text-sm text-neutral-600">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
+                Available for remote work and freelance projects
               </p>
 
-              <div className="hero-actions">
-                <a className="btn btn--primary btn--lg" href="#work">
-                  View my work <Icon name="arrow" size={18} />
+              <h1 className="font-serif text-6xl leading-[0.9] tracking-[-0.02em] text-[#111318] sm:text-7xl lg:text-8xl">
+                {profile.full_name}
+              </h1>
+
+              <p className="mt-7 max-w-2xl text-lg leading-snug text-neutral-700 sm:text-xl">
+                {profile.roles}
+              </p>
+
+              <p className="mt-5 max-w-xl text-base leading-7 text-neutral-600">
+                {profile.hero_description}
+              </p>
+
+              <p className="mt-4 text-sm text-neutral-500">{profile.location}</p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-5">
+                <a
+                  href="#work"
+                  className="inline-flex items-center justify-center rounded-full bg-[#6D4AFF] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#5736E8]"
+                >
+                  View my work
                 </a>
-                <a className="btn btn--ghost btn--lg" href="#contact">
+                <a
+                  href="#contact"
+                  className="border-b border-[#111318] pb-1 text-sm font-medium text-[#111318] transition-opacity hover:opacity-70"
+                >
                   Contact me
                 </a>
               </div>
 
-              <div className="hero-links" aria-label="Direct contact and social links">
-                <a className="hero-link" href={`mailto:${email}`}>
-                  <Icon name="mail" size={17} />
-                  <span>{email}</span>
+              <div
+                className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-neutral-600"
+                aria-label="Direct contact and social links"
+              >
+                <a className="hover:text-[#111318] hover:underline" href={`mailto:${email}`}>
+                  {email}
                 </a>
-                <a className="hero-link" href={phoneHref}>
-                  <Icon name="phone" size={17} />
-                  <span>{phone}</span>
+                <a className="hover:text-[#111318] hover:underline" href={phoneHref}>
+                  {phone}
                 </a>
                 {linkedin ? (
-                  <a className="hero-link" href={linkedin} target="_blank" rel="noopener noreferrer">
-                    <Icon name="linkedin" size={17} />
-                    <span>LinkedIn</span>
+                  <a
+                    className="hover:text-[#111318] hover:underline"
+                    href={linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    LinkedIn ↗
                   </a>
                 ) : null}
                 {github ? (
-                  <a className="hero-link" href={github} target="_blank" rel="noopener noreferrer">
-                    <Icon name="github" size={17} />
-                    <span>GitHub</span>
+                  <a
+                    className="hover:text-[#111318] hover:underline"
+                    href={github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub ↗
                   </a>
                 ) : null}
               </div>
 
-              <nav className="role-strip" aria-label="Jump to a role-specific view">
-                <span className="role-strip__label">Jump to a role</span>
-                <a className="role-chip" href="#web" data-role-link="web">
-                  <Icon name="code" size={16} /> Web Development <Icon name="arrow" size={13} />
+              <nav
+                className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-neutral-200 pt-5 text-sm"
+                aria-label="Jump to a role-specific view"
+              >
+                <span className="text-xs uppercase tracking-[0.16em] text-neutral-500">
+                  Browse by role
+                </span>
+                <a
+                  className="text-[#111318] underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-[#111318]"
+                  href="#web"
+                  data-role-link="web"
+                >
+                  Web Development ↗
                 </a>
-                <a className="role-chip" href="#graphics" data-role-link="graphics">
-                  <Icon name="pen" size={16} /> Digital Design <Icon name="arrow" size={13} />
+                <a
+                  className="text-[#111318] underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-[#111318]"
+                  href="#graphics"
+                  data-role-link="graphics"
+                >
+                  Digital Design ↗
                 </a>
-                <a className="role-chip" href="#video-social" data-role-link="video-social">
-                  <Icon name="video" size={16} /> Content Creation <Icon name="arrow" size={13} />
+                <a
+                  className="text-[#111318] underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-[#111318]"
+                  href="#video-social"
+                  data-role-link="video-social"
+                >
+                  Content Creation ↗
                 </a>
               </nav>
             </div>
 
-            <div className="hero-visual">
-              <div className="hero-orbit" aria-hidden="true" />
-              <div className="hero-portrait-card">
-                {heroImage ? (
-                  <img
-                    src={heroImage}
-                    alt={`Portrait of ${profile.full_name}`}
-                    width={1024}
-                    height={1024}
-                    fetchPriority="high"
-                  />
-                ) : (
-                  <div className="hero-portrait-fallback" aria-hidden="true">
-                    <span>TZ</span>
-                  </div>
-                )}
-
-                <div className="hero-float hero-float--top">
-                  <span className="hero-float__icon">
-                    <Icon name="code" size={18} />
-                  </span>
-                  <div>
-                    <strong>4+ years</strong>
-                    <small>Building for the web</small>
-                  </div>
+            <figure className="md:justify-self-end md:w-full md:max-w-sm">
+              {heroImage ? (
+                <img
+                  src={heroImage}
+                  alt={`Portrait of ${profile.full_name}`}
+                  width={1024}
+                  height={1024}
+                  fetchPriority="high"
+                  className="aspect-[4/5] w-full bg-neutral-100 object-cover object-center"
+                />
+              ) : (
+                <div
+                  className="flex aspect-[4/5] w-full items-center justify-center bg-neutral-100 font-serif text-6xl text-neutral-400"
+                  aria-hidden="true"
+                >
+                  TZ
                 </div>
-                <div className="hero-float hero-float--bottom">
-                  <span className="hero-float__icon">
-                    <Icon name="check" size={18} />
-                  </span>
-                  <div>
-                    <strong>20+ projects</strong>
-                    <small>Nigeria · Germany · India</small>
-                  </div>
-                </div>
-              </div>
-            </div>
+              )}
+              <figcaption className="mt-3 flex items-center justify-between text-xs text-neutral-500">
+                <span>Lagos, Nigeria</span>
+                <span>Working remotely</span>
+              </figcaption>
+            </figure>
           </div>
         </section>
 
         {/* ABOUT */}
-        <section className="section band-white" id="about">
-          <div className="container about-grid">
-            <div className="about-visual reveal">
-              <div className="about-photo-frame">
+        <section id="about" className="scroll-mt-24 border-b border-neutral-200 bg-white">
+          <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+            <SectionTitle>{profile.about_heading}</SectionTitle>
+
+            <div className="mt-10 grid gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+              <div>
                 {aboutImage ? (
                   <img
                     src={aboutImage}
-                    alt={`${profile.full_name} — portrait`}
+                    alt={`${profile.full_name} portrait`}
                     loading="lazy"
                     width={1024}
                     height={1280}
+                    className="aspect-[4/5] w-full bg-neutral-100 object-cover object-center"
                   />
                 ) : (
-                  <div className="hero-portrait-fallback" aria-hidden="true">
-                    <span>TZ</span>
+                  <div
+                    className="flex aspect-[4/5] w-full items-center justify-center bg-neutral-100 font-serif text-6xl text-neutral-400"
+                    aria-hidden="true"
+                  >
+                    TZ
                   </div>
                 )}
-                <div className="about-location-badge">
-                  <Icon name="globe" size={16} />
-                  <span>{profile.location}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="about-copy">
-              <div className="section-head section-head--left reveal">
-                <p className="eyebrow">About me</p>
-                <h2>{profile.about_heading}</h2>
               </div>
 
-              <div className="about-body reveal">
-                <AboutParagraphs text={profile.about_body} />
+              <div>
+                <div className="space-y-4 text-[15px] leading-7 text-neutral-600">
+                  <AboutParagraphs text={profile.about_body} />
+                </div>
+
+                <dl className="mt-9 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
+                  <div className="border-t border-neutral-200 py-3.5">
+                    <dt className="text-xs uppercase tracking-[0.14em] text-neutral-500">
+                      Education
+                    </dt>
+                    <dd className="mt-1 text-sm text-[#111318]">{profile.about_degree}</dd>
+                  </div>
+                  <div className="border-t border-neutral-200 py-3.5">
+                    <dt className="text-xs uppercase tracking-[0.14em] text-neutral-500">
+                      Experience
+                    </dt>
+                    <dd className="mt-1 text-sm text-[#111318]">{profile.about_experience}</dd>
+                  </div>
+                  <div className="border-t border-neutral-200 py-3.5">
+                    <dt className="text-xs uppercase tracking-[0.14em] text-neutral-500">
+                      Projects
+                    </dt>
+                    <dd className="mt-1 text-sm text-[#111318]">{profile.about_projects}</dd>
+                  </div>
+                  <div className="border-t border-neutral-200 py-3.5">
+                    <dt className="text-xs uppercase tracking-[0.14em] text-neutral-500">
+                      Languages
+                    </dt>
+                    <dd className="mt-1 text-sm text-[#111318]">{profile.about_languages}</dd>
+                  </div>
+                </dl>
+
+                <p className="mt-8 border-l-2 border-[#111318] pl-4 text-sm leading-6 text-neutral-700">
+                  {profile.about_availability}
+                </p>
               </div>
-
-              <dl className="fact-grid reveal">
-                <div className="fact">
-                  <dt>Education</dt>
-                  <dd>
-                    <Icon name="graduation" size={18} />
-                    <span>{profile.about_degree}</span>
-                  </dd>
-                </div>
-                <div className="fact">
-                  <dt>Experience</dt>
-                  <dd>
-                    <Icon name="sparkle" size={18} />
-                    <span>{profile.about_experience}</span>
-                  </dd>
-                </div>
-                <div className="fact">
-                  <dt>Projects</dt>
-                  <dd>
-                    <Icon name="globe" size={18} />
-                    <span>{profile.about_projects}</span>
-                  </dd>
-                </div>
-                <div className="fact">
-                  <dt>Languages</dt>
-                  <dd>
-                    <Icon name="check" size={18} />
-                    <span>{profile.about_languages}</span>
-                  </dd>
-                </div>
-              </dl>
-
-              <p className="availability-pill reveal">
-                <Icon name="check" size={18} />
-                <span>{profile.about_availability}</span>
-              </p>
             </div>
           </div>
         </section>
 
         {/* SKILLS */}
-        <section className="section" id="skills">
-          <div className="container">
-            <div className="section-head reveal">
-              <div>
-                <p className="eyebrow">Skills &amp; tools</p>
-                <h2>A practical toolkit, from idea to launch.</h2>
-              </div>
-              <p className="section-head__sub">
-                Ten focused skill groups spanning development, design, content, AI workflows and
-                dependable digital support.
-              </p>
-            </div>
+        <section id="skills" className="scroll-mt-24 border-b border-neutral-200">
+          <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+            <SectionTitle>Technical Skills &amp; Tools</SectionTitle>
 
-            <div className="skills-grid">
-              {skill_groups.map((group, index) => (
-                <article className="skill-card reveal" key={group.id}>
-                  <div className="skill-card__top">
-                    <span className="skill-card__num">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    <h3>{group.title}</h3>
-                  </div>
-                  <ul className="skill-tags">
-                    {splitLines(group.items).map((skill) => (
-                      <li key={skill}>{skill}</li>
-                    ))}
-                  </ul>
-                </article>
+            <div className="mt-10 border-b border-neutral-200">
+              {skill_groups.map((group) => (
+                <div
+                  key={group.id}
+                  className="grid gap-2 border-t border-neutral-200 py-5 md:grid-cols-[220px_1fr] md:gap-10"
+                >
+                  <h3 className="text-sm font-semibold text-[#111318]">{group.title}</h3>
+                  <p className="text-[15px] leading-7 text-neutral-600">
+                    {splitLines(group.items).join(', ')}
+                  </p>
+                </div>
               ))}
             </div>
           </div>
         </section>
 
         {/* SERVICES */}
-        <section className="section band-white" id="services">
-          <div className="container">
-            <div className="section-head reveal">
-              <div>
-                <p className="eyebrow">Services</p>
-                <h2>How I can help your business grow online.</h2>
-              </div>
-              <p className="section-head__sub">
-                From a single landing page to ongoing content, design and digital support — pick
-                what you need.
-              </p>
-            </div>
+        <section id="services" className="scroll-mt-24 border-b border-neutral-200 bg-white">
+          <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+            <SectionTitle>Services</SectionTitle>
 
-            <div className="services-grid">
+            <div className="mt-10 grid gap-x-14 md:grid-cols-2">
               {visibleServices.map((service, index) => (
-                <article
-                  className={`service-card reveal${index === 0 ? ' service-card--featured' : ''}`}
-                  key={service.id}
-                >
-                  <div className="service-card__top">
-                    <span className="service-card__icon">
-                      <Icon name={SERVICE_ICONS[index % SERVICE_ICONS.length]} size={22} />
-                    </span>
-                    <span className="service-card__num">
+                <article key={service.id} className="border-b border-neutral-200 py-6">
+                  <div className="flex items-baseline gap-4">
+                    <span className="font-mono text-xs text-neutral-400">
                       {String(index + 1).padStart(2, '0')}
                     </span>
+                    <h3 className="text-base font-semibold leading-snug text-[#111318]">
+                      {service.title}
+                    </h3>
                   </div>
-                  <h3>{service.title}</h3>
-                  <p>{service.description}</p>
+                  <p className="mt-2 pl-8 text-sm leading-6 text-neutral-600">
+                    {service.description}
+                  </p>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* WORK / PORTFOLIO */}
-        <section className="section" id="work">
-          <div className="container">
-            <div className="section-head reveal">
-              <div>
-                <p className="eyebrow">Selected work</p>
-                <h2>Projects &amp; galleries.</h2>
-              </div>
-              <p className="section-head__sub">
-                Live websites, design samples, video channels, social pages, writing and VA case
-                studies. Filter by role to jump straight to what you need.
-              </p>
-            </div>
+        {/* WORK */}
+        <section id="work" className="scroll-mt-24 border-b border-neutral-200">
+          <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+            <SectionTitle>Selected Work</SectionTitle>
+            <p className="mt-4 max-w-2xl text-[15px] leading-7 text-neutral-600">
+              Live websites, graphic design samples, video channels, social pages, writing and
+              virtual assistance case studies. Filter by role to jump to the work you need.
+            </p>
 
-            <div className="filter-tabs reveal" role="group" aria-label="Filter projects by role">
+            <div
+              className="mt-8 flex flex-wrap gap-2"
+              role="group"
+              aria-label="Filter projects by role"
+            >
               {FILTER_DEFINITIONS.map((filter) => (
                 <button
                   key={filter.key}
                   type="button"
-                  className={`filter-tab${filter.key === 'all' ? ' is-active' : ''}`}
+                  className="filter-tab inline-flex items-center gap-2 border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-600 transition-colors hover:border-neutral-500 hover:text-[#111318]"
                   data-filter={filter.key}
                   aria-pressed={filter.key === 'all'}
                 >
                   {filter.short}
-                  <span className="filter-tab__count">{counts[filter.key] ?? 0}</span>
+                  <span className="filter-tab__count inline-flex min-w-5 items-center justify-center bg-neutral-100 px-1.5 py-0.5 text-[11px] leading-none text-neutral-600">
+                    {counts[filter.key] ?? 0}
+                  </span>
                 </button>
               ))}
             </div>
 
-            <div className="work-groups" data-work-groups="">
+            <div className="mt-14 space-y-16" data-work-groups="">
+              {/* Web */}
               {groups.web.length > 0 ? (
                 <div className="work-group" data-group="web">
-                  <div className="work-group__head reveal">
-                    <h3>Websites &amp; web apps</h3>
-                    <span>
+                  <div className="mb-7 flex items-baseline justify-between gap-4 border-b border-neutral-200 pb-3">
+                    <h3 className="font-serif text-2xl text-[#111318]">Websites &amp; Web Apps</h3>
+                    <span className="text-xs text-neutral-500">
                       {groups.web.length} project{groups.web.length === 1 ? '' : 's'}
                     </span>
                   </div>
-                  <div className="work-grid work-grid--web">
+
+                  <div className="grid gap-x-8 gap-y-12 md:grid-cols-2">
                     {groups.web.map((item) => {
                       const itemUrl = safeUrl(item.url);
-                      const media = resolveMediaUrl(item.media_path);
+                      const mediaUrl = resolveMediaUrl(item.media_path);
                       const domain = itemUrl ? linkDomain(itemUrl) : '';
                       const tags = parseTags(item.tags);
-                      const preview = media ? (
-                        <img
-                          className="preview-scroll"
-                          src={media}
-                          alt={`Preview of ${item.title}`}
-                          loading="lazy"
-                        />
-                      ) : (
-                        <span className="preview-fallback">
-                          <strong>{item.title}</strong>
-                          {itemUrl ? <small>{domain}</small> : null}
-                        </span>
-                      );
+                      const categoryText =
+                        item.category === 'github' ? 'GitHub / Code' : 'Website';
 
-                      return (
-                        <article
-                          key={item.id}
-                          className={`work-card work-card--web reveal${item.is_featured ? ' work-card--featured' : ''}`}
-                        >
-                          <div className="browser">
-                            <div className="browser__bar" aria-hidden="true">
-                              <span className="browser__dots">
-                                <i />
-                                <i />
-                                <i />
-                              </span>
-                              <span className="browser__url">
-                                <Icon name="globe" size={12} />
-                                <span>{domain || 'project preview'}</span>
-                              </span>
-                              {itemUrl ? (
-                                <span className="browser__ext">
-                                  <Icon name="arrow" size={13} />
-                                </span>
+                      if (!mediaUrl) {
+                        return (
+                          <article
+                            key={item.id}
+                            className="flex min-h-[260px] flex-col justify-between border-t-2 border-[#111318] bg-white p-6"
+                          >
+                            <div>
+                              <p className="text-xs uppercase tracking-[0.18em] text-neutral-500">
+                                {categoryText}
+                              </p>
+                              <h4 className="mt-3 font-serif text-3xl leading-tight text-[#111318]">
+                                {item.title}
+                              </h4>
+                              {item.description ? (
+                                <p className="mt-3 max-w-md text-sm leading-6 text-neutral-600">
+                                  {item.description}
+                                </p>
                               ) : null}
                             </div>
-                            {itemUrl ? (
-                              <a
-                                className="browser__viewport"
-                                href={itemUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={`Open ${item.title} in a new tab`}
-                              >
-                                {preview}
-                                <span className="browser__hint">
-                                  Hover to preview · Click to visit <Icon name="arrow" size={13} />
-                                </span>
-                              </a>
-                            ) : (
-                              <div className="browser__viewport">{preview}</div>
-                            )}
-                          </div>
-                          <div className="work-card__body">
-                            <div className="work-card__meta">
-                              <span className="pill">
-                                {item.category === 'github' ? 'GitHub / Code' : 'Websites & Web Apps'}
+                            <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-4">
+                              <span className="text-sm text-neutral-500">
+                                {domain || 'Project link'}
                               </span>
                               {itemUrl ? (
                                 <a
-                                  className="ext-link"
                                   href={itemUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
+                                  className="inline-flex shrink-0 items-center gap-1 border border-neutral-900 px-3 py-1.5 text-xs font-medium text-[#111318] transition-colors hover:bg-[#111318] hover:text-white"
                                 >
-                                  Visit {domain} <Icon name="arrow" size={14} />
+                                  Live Site ↗
                                 </a>
                               ) : null}
                             </div>
-                            <h4>{item.title}</h4>
-                            {item.description ? <p>{item.description}</p> : null}
-                            {tags.length > 0 ? (
-                              <ul className="tag-list">
-                                {tags.map((tag) => (
-                                  <li key={tag}>{tag}</li>
-                                ))}
-                              </ul>
+                          </article>
+                        );
+                      }
+
+                      const image = (
+                        <img
+                          src={mediaUrl}
+                          alt={`${item.title} website screenshot`}
+                          loading="lazy"
+                          className="preview-img h-[300px] w-full object-cover object-top transition-[object-position] duration-[3000ms] ease-in-out group-hover:object-bottom sm:h-[340px]"
+                        />
+                      );
+
+                      return (
+                        <article key={item.id} className="group flex flex-col">
+                          {itemUrl ? (
+                            <a
+                              href={itemUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Open ${item.title} live site`}
+                              className="block overflow-hidden border border-neutral-200 bg-white"
+                            >
+                              {image}
+                            </a>
+                          ) : (
+                            <div className="overflow-hidden border border-neutral-200 bg-white">
+                              {image}
+                            </div>
+                          )}
+
+                          <div className="mt-4 flex flex-1 flex-col">
+                            <div className="flex items-start justify-between gap-4">
+                              <h4 className="font-serif text-2xl leading-tight text-[#111318]">
+                                {item.title}
+                              </h4>
+                              {itemUrl ? (
+                                <a
+                                  href={itemUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex shrink-0 items-center gap-1 border border-neutral-900 px-3 py-1.5 text-xs font-medium text-[#111318] transition-colors hover:bg-[#111318] hover:text-white"
+                                >
+                                  Live Site ↗
+                                </a>
+                              ) : null}
+                            </div>
+                            {item.description ? (
+                              <p className="mt-2 max-w-prose text-sm leading-6 text-neutral-600">
+                                {item.description}
+                              </p>
                             ) : null}
+                            <p className="mt-3 text-xs text-neutral-500">
+                              {domain}
+                              {tags.length > 0 ? ` · ${tags.join(', ')}` : ''}
+                            </p>
                           </div>
                         </article>
                       );
@@ -526,66 +562,64 @@ export function SitePage({ data, contact, contactReason }: SitePageProps) {
                 </div>
               ) : null}
 
+              {/* Graphics */}
               {groups.graphics.length > 0 ? (
                 <div className="work-group" data-group="graphics">
-                  <div className="work-group__head reveal">
-                    <h3>Digital design &amp; branding</h3>
-                    <span>
-                      {groups.graphics.length} project{groups.graphics.length === 1 ? '' : 's'}
+                  <div className="mb-7 flex items-baseline justify-between gap-4 border-b border-neutral-200 pb-3">
+                    <h3 className="font-serif text-2xl text-[#111318]">
+                      Graphic Design &amp; Branding
+                    </h3>
+                    <span className="text-xs text-neutral-500">
+                      {groups.graphics.length} project
+                      {groups.graphics.length === 1 ? '' : 's'}
                     </span>
                   </div>
-                  <div className="work-grid work-grid--gallery">
-                    {groups.graphics.map((item) => {
-                      const itemUrl = safeUrl(item.url);
-                      const media = resolveMediaUrl(item.media_path);
-                      const tags = parseTags(item.tags);
 
+                  <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+                    {groups.graphics.map((item) => {
+                      const mediaUrl = resolveMediaUrl(item.media_path);
+                      const tags = parseTags(item.tags);
+                      const itemUrl = safeUrl(item.url);
                       return (
-                        <article key={item.id} className="work-card work-card--graphic reveal">
-                          {media ? (
+                        <article key={item.id}>
+                          {mediaUrl ? (
                             <button
                               type="button"
-                              className="gallery-media"
+                              className="group block w-full overflow-hidden border border-neutral-200 bg-white"
                               data-lightbox=""
-                              data-lightbox-src={media}
+                              data-lightbox-src={mediaUrl}
                               data-lightbox-title={item.title}
                               data-lightbox-desc={item.description ?? ''}
                               aria-label={`View ${item.title} larger`}
                             >
-                              <img src={media} alt={item.title} loading="lazy" />
-                              <span className="gallery-zoom">
-                                <Icon name="sparkle" size={15} /> View
-                              </span>
+                              <img
+                                src={mediaUrl}
+                                alt={item.title}
+                                loading="lazy"
+                                className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                              />
                             </button>
                           ) : (
-                            <div className="gallery-media gallery-media--empty">
-                              <span>{item.title}</span>
+                            <div className="flex aspect-[4/3] w-full items-center justify-center border border-neutral-200 bg-white p-6 text-center font-serif text-2xl text-neutral-400">
+                              {item.title}
                             </div>
                           )}
-                          <div className="work-card__body">
-                            <div className="work-card__meta">
-                              <span className="pill">Graphic Design</span>
-                              {itemUrl ? (
-                                <a
-                                  className="ext-link"
-                                  href={itemUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                >
-                                  View project <Icon name="arrow" size={14} />
-                                </a>
-                              ) : null}
-                            </div>
-                            <h4>{item.title}</h4>
-                            {item.description ? <p>{item.description}</p> : null}
-                            {tags.length > 0 ? (
-                              <ul className="tag-list">
-                                {tags.map((tag) => (
-                                  <li key={tag}>{tag}</li>
-                                ))}
-                              </ul>
-                            ) : null}
-                          </div>
+                          <h4 className="mt-3 text-sm font-semibold text-[#111318]">
+                            {item.title}
+                          </h4>
+                          {tags.length > 0 ? (
+                            <p className="mt-1 text-xs text-neutral-500">{tags.join(', ')}</p>
+                          ) : null}
+                          {itemUrl ? (
+                            <a
+                              href={itemUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-2 inline-block text-xs font-medium text-[#111318] underline decoration-neutral-300 underline-offset-4 hover:decoration-[#111318]"
+                            >
+                              View project ↗
+                            </a>
+                          ) : null}
                         </article>
                       );
                     })}
@@ -593,58 +627,55 @@ export function SitePage({ data, contact, contactReason }: SitePageProps) {
                 </div>
               ) : null}
 
+              {/* Video & Social */}
               {groups['video-social'].length > 0 ? (
                 <div className="work-group" data-group="video-social">
-                  <div className="work-group__head reveal">
-                    <h3>Video channels &amp; social media</h3>
-                    <span>
+                  <div className="mb-7 flex items-baseline justify-between gap-4 border-b border-neutral-200 pb-3">
+                    <h3 className="font-serif text-2xl text-[#111318]">
+                      Video Channels &amp; Social Media
+                    </h3>
+                    <span className="text-xs text-neutral-500">
                       {groups['video-social'].length} project
                       {groups['video-social'].length === 1 ? '' : 's'}
                     </span>
                   </div>
-                  <div className="work-grid work-grid--social">
+
+                  <div className="grid gap-x-12 md:grid-cols-2">
                     {groups['video-social'].map((item) => {
                       const itemUrl = safeUrl(item.url);
                       const tags = parseTags(item.tags);
-                      const platform = itemUrl
-                        ? linkPlatform(itemUrl)
-                        : { name: 'Social', slug: 'web' };
-                      const platformIcon = platformIconName(platform.slug);
+                      const platform = itemUrl ? linkPlatform(itemUrl) : { name: 'Social', slug: 'web' };
                       const domain = itemUrl ? linkDomain(itemUrl) : '';
 
                       return (
-                        <article key={item.id} className="work-card work-card--social reveal">
-                          <div className={`social-banner platform--${platform.slug}`}>
-                            <span className="social-banner__icon">
-                              <Icon name={platformIcon} size={24} />
-                            </span>
-                            <span className="social-banner__platform">{platform.name}</span>
-                            <span className="social-banner__handle">{domain}</span>
+                        <article key={item.id} className="border-t border-neutral-200 py-5">
+                          <div className="flex items-center justify-between gap-4 text-xs uppercase tracking-[0.16em] text-neutral-500">
+                            <span>{platform.name}</span>
+                            <span className="normal-case tracking-normal">{domain}</span>
                           </div>
-                          <div className="work-card__body">
-                            <div className="work-card__meta">
-                              <span className="pill">{platform.name}</span>
-                            </div>
-                            <h4>{item.title}</h4>
-                            {item.description ? <p>{item.description}</p> : null}
-                            {tags.length > 0 ? (
-                              <ul className="tag-list">
-                                {tags.map((tag) => (
-                                  <li key={tag}>{tag}</li>
-                                ))}
-                              </ul>
-                            ) : null}
+                          <h4 className="mt-2 text-base font-semibold leading-snug text-[#111318]">
+                            {item.title}
+                          </h4>
+                          {item.description ? (
+                            <p className="mt-1.5 text-sm leading-6 text-neutral-600">
+                              {item.description}
+                            </p>
+                          ) : null}
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                             {itemUrl ? (
                               <a
-                                className="card-link"
                                 href={itemUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-sm font-medium text-[#111318] underline decoration-neutral-300 underline-offset-4 hover:decoration-[#111318]"
                               >
-                                <Icon name={platformIcon} size={16} />
-                                <span>Open {platform.name}</span>
-                                <Icon name="arrow" size={14} />
+                                Open {platform.name} ↗
                               </a>
+                            ) : (
+                              <span />
+                            )}
+                            {tags.length > 0 ? (
+                              <span className="text-xs text-neutral-500">{tags.join(', ')}</span>
                             ) : null}
                           </div>
                         </article>
@@ -654,16 +685,20 @@ export function SitePage({ data, contact, contactReason }: SitePageProps) {
                 </div>
               ) : null}
 
+              {/* Writing & VA */}
               {groups['va-writing'].length > 0 ? (
                 <div className="work-group" data-group="va-writing">
-                  <div className="work-group__head reveal">
-                    <h3>Writing, virtual assistance &amp; admin</h3>
-                    <span>
+                  <div className="mb-7 flex items-baseline justify-between gap-4 border-b border-neutral-200 pb-3">
+                    <h3 className="font-serif text-2xl text-[#111318]">
+                      Writing, Virtual Assistance &amp; Admin
+                    </h3>
+                    <span className="text-xs text-neutral-500">
                       {groups['va-writing'].length} project
                       {groups['va-writing'].length === 1 ? '' : 's'}
                     </span>
                   </div>
-                  <div className="work-grid work-grid--text">
+
+                  <div className="grid gap-x-12 md:grid-cols-2">
                     {groups['va-writing'].map((item) => {
                       const itemUrl = safeUrl(item.url);
                       const tags = parseTags(item.tags);
@@ -671,39 +706,33 @@ export function SitePage({ data, contact, contactReason }: SitePageProps) {
                       const domain = itemUrl ? linkDomain(itemUrl) : '';
 
                       return (
-                        <article key={item.id} className="work-card work-card--text reveal">
-                          <div className="text-card__icon">
-                            <Icon name={isWriting ? 'quote' : 'doc'} size={22} />
-                          </div>
-                          <div className="work-card__body">
-                            <div className="work-card__meta">
-                              <span className="pill">
-                                {isWriting ? 'Writing' : 'Virtual Assistance'}
-                              </span>
-                            </div>
-                            <h4>{item.title}</h4>
-                            {item.description ? <p>{item.description}</p> : null}
-                            {tags.length > 0 ? (
-                              <ul className="tag-list">
-                                {tags.map((tag) => (
-                                  <li key={tag}>{tag}</li>
-                                ))}
-                              </ul>
-                            ) : null}
+                        <article key={item.id} className="border-t border-neutral-200 py-5">
+                          <p className="text-xs uppercase tracking-[0.18em] text-neutral-500">
+                            {isWriting ? 'Writing' : 'Virtual Assistance'}
+                          </p>
+                          <h4 className="mt-2 text-base font-semibold leading-snug text-[#111318]">
+                            {item.title}
+                          </h4>
+                          {item.description ? (
+                            <p className="mt-1.5 text-sm leading-6 text-neutral-600">
+                              {item.description}
+                            </p>
+                          ) : null}
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                             {itemUrl ? (
                               <a
-                                className="card-link"
                                 href={itemUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-sm font-medium text-[#111318] underline decoration-neutral-300 underline-offset-4 hover:decoration-[#111318]"
                               >
-                                <Icon name="arrow" size={15} />
-                                <span>
-                                  {isWriting ? 'Read on ' : 'View '}
-                                  {domain}
-                                </span>
-                                <Icon name="arrow" size={13} />
+                                {isWriting ? `Read on ${domain} ↗` : `View ${domain} ↗`}
                               </a>
+                            ) : (
+                              <span />
+                            )}
+                            {tags.length > 0 ? (
+                              <span className="text-xs text-neutral-500">{tags.join(', ')}</span>
                             ) : null}
                           </div>
                         </article>
@@ -715,75 +744,72 @@ export function SitePage({ data, contact, contactReason }: SitePageProps) {
             </div>
 
             <div
-              className="work-empty"
               data-work-empty=""
               hidden={visibleItems.length > 0}
+              className="mt-12 border-t border-neutral-200 py-12 text-center"
             >
-              <strong>Nothing published in this view yet.</strong>
-              <p>Try another role tab — or check back soon for new work.</p>
+              <p className="font-serif text-2xl text-[#111318]">
+                Nothing published in this view yet.
+              </p>
+              <p className="mt-2 text-sm text-neutral-600">
+                Try another role tab or check back soon.
+              </p>
             </div>
           </div>
         </section>
 
         {/* EXPERIENCE */}
-        <section className="section band-white" id="experience">
-          <div className="container">
-            <div className="section-head reveal">
-              <div>
-                <p className="eyebrow">Experience</p>
-                <h2>Where I&apos;ve worked &amp; what I&apos;ve built.</h2>
-              </div>
-              <p className="section-head__sub">
-                Freelance and in-house roles across web development, design, content and digital
-                operations.
-              </p>
-            </div>
+        <section id="experience" className="scroll-mt-24 border-b border-neutral-200 bg-white">
+          <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+            <SectionTitle>Experience</SectionTitle>
 
-            <ol className="timeline">
+            <div className="mt-10 border-b border-neutral-200">
               {experiences.map((experience) => (
-                <li className="timeline__item reveal" key={experience.id}>
-                  <div className="timeline__marker" aria-hidden="true">
-                    <span />
+                <article
+                  key={experience.id}
+                  className="grid gap-2 border-t border-neutral-200 py-7 md:grid-cols-[180px_1fr] md:gap-10"
+                >
+                  <p className="text-xs uppercase tracking-[0.14em] text-neutral-500">
+                    {experience.period_label}
+                  </p>
+                  <div>
+                    <h3 className="text-base font-semibold leading-snug text-[#111318]">
+                      {experience.role_title}
+                    </h3>
+                    <p className="mt-1 text-sm text-neutral-500">{experience.company}</p>
+                    <p className="mt-3 max-w-3xl text-sm leading-6 text-neutral-600">
+                      {experience.description}
+                    </p>
                   </div>
-                  <div className="timeline__period">{experience.period_label}</div>
-                  <div className="timeline__card">
-                    <div className="timeline__head">
-                      <h3>{experience.role_title}</h3>
-                      <span className="timeline__company">{experience.company}</span>
-                    </div>
-                    <p>{experience.description}</p>
-                  </div>
-                </li>
+                </article>
               ))}
-            </ol>
+            </div>
           </div>
         </section>
 
         {/* EDUCATION */}
-        <section className="section" id="education">
-          <div className="container education-grid">
-            <div className="section-head section-head--left reveal">
-              <p className="eyebrow">Education</p>
-              <h2>The foundation behind the work.</h2>
-              <p className="section-head__sub">
-                Formal computer science training, sharpened by years of hands-on client projects.
-              </p>
-            </div>
+        <section id="education" className="scroll-mt-24 border-b border-neutral-200">
+          <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+            <SectionTitle>Education</SectionTitle>
 
-            <div className="education-cards">
+            <div className="mt-10 border-b border-neutral-200">
               {education.map((entry) => (
-                <article className="education-card reveal" key={entry.id}>
-                  <div className="education-card__icon">
-                    <Icon name="graduation" size={26} />
-                  </div>
+                <article
+                  key={entry.id}
+                  className="grid gap-2 border-t border-neutral-200 py-7 md:grid-cols-[180px_1fr] md:gap-10"
+                >
+                  <p className="text-xs uppercase tracking-[0.14em] text-neutral-500">
+                    {entry.period_label.trim() || 'Qualification'}
+                  </p>
                   <div>
-                    <span className="pill">
-                      {entry.period_label.trim() !== '' ? entry.period_label : 'Qualification'}
-                    </span>
-                    <h3>{entry.degree}</h3>
-                    <p className="education-card__inst">{entry.institution}</p>
+                    <h3 className="text-base font-semibold leading-snug text-[#111318]">
+                      {entry.degree}
+                    </h3>
+                    <p className="mt-1 text-sm text-neutral-500">{entry.institution}</p>
                     {entry.details.trim() !== '' ? (
-                      <p className="education-card__details">{entry.details}</p>
+                      <p className="mt-3 max-w-3xl text-sm leading-6 text-neutral-600">
+                        {entry.details}
+                      </p>
                     ) : null}
                   </div>
                 </article>
@@ -793,64 +819,68 @@ export function SitePage({ data, contact, contactReason }: SitePageProps) {
         </section>
 
         {/* CONTACT */}
-        <section className="section section--contact" id="contact">
-          <div className="container">
-            <div className="contact-shell reveal">
-              <div className="contact-panel">
-                <p className="eyebrow eyebrow--light">Contact</p>
-                <h2>{profile.contact_heading}</h2>
-                <p className="contact-panel__sub">{profile.contact_subtext}</p>
+        <section id="contact" className="scroll-mt-24 bg-white">
+          <div className="mx-auto grid w-full max-w-6xl gap-12 px-5 py-16 sm:px-8 sm:py-24 md:grid-cols-[0.85fr_1.15fr] md:gap-20">
+            <div>
+              <SectionTitle>{profile.contact_heading}</SectionTitle>
+              <p className="mt-4 max-w-md text-[15px] leading-7 text-neutral-600">
+                {profile.contact_subtext}
+              </p>
 
-                <ul className="contact-list">
-                  <li>
-                    <span className="contact-list__icon">
-                      <Icon name="mail" size={18} />
-                    </span>
-                    <div>
-                      <small>Email</small>
-                      <a href={`mailto:${email}`}>{email}</a>
-                    </div>
-                  </li>
-                  <li>
-                    <span className="contact-list__icon">
-                      <Icon name="phone" size={18} />
-                    </span>
-                    <div>
-                      <small>Phone</small>
-                      <a href={phoneHref}>{phone}</a>
-                    </div>
-                  </li>
-                  <li>
-                    <span className="contact-list__icon">
-                      <Icon name="pin" size={18} />
-                    </span>
-                    <div>
-                      <small>Location</small>
-                      <span>{profile.location}</span>
-                    </div>
-                  </li>
-                </ul>
-
-                <div className="contact-socials">
-                  {linkedin ? (
-                    <a className="social-pill" href={linkedin} target="_blank" rel="noopener noreferrer">
-                      <Icon name="linkedin" size={16} />
-                      <span>LinkedIn</span>
-                      <Icon name="arrow" size={13} />
+              <dl className="mt-9 border-b border-neutral-200 text-sm">
+                <div className="grid grid-cols-[90px_1fr] gap-4 border-t border-neutral-200 py-3.5">
+                  <dt className="text-xs uppercase tracking-[0.14em] text-neutral-500">Email</dt>
+                  <dd>
+                    <a className="hover:underline" href={`mailto:${email}`}>
+                      {email}
                     </a>
-                  ) : null}
-                  {github ? (
-                    <a className="social-pill" href={github} target="_blank" rel="noopener noreferrer">
-                      <Icon name="github" size={16} />
-                      <span>GitHub</span>
-                      <Icon name="arrow" size={13} />
-                    </a>
-                  ) : null}
+                  </dd>
                 </div>
-              </div>
+                <div className="grid grid-cols-[90px_1fr] gap-4 border-t border-neutral-200 py-3.5">
+                  <dt className="text-xs uppercase tracking-[0.14em] text-neutral-500">Phone</dt>
+                  <dd>
+                    <a className="hover:underline" href={phoneHref}>
+                      {phone}
+                    </a>
+                  </dd>
+                </div>
+                <div className="grid grid-cols-[90px_1fr] gap-4 border-t border-neutral-200 py-3.5">
+                  <dt className="text-xs uppercase tracking-[0.14em] text-neutral-500">
+                    Location
+                  </dt>
+                  <dd>{profile.location}</dd>
+                </div>
+              </dl>
 
-              <div className="contact-form-wrap">
-                <h3>Send a message</h3>
+              <div className="mt-6 flex flex-wrap gap-5 text-sm">
+                {linkedin ? (
+                  <a
+                    className="font-medium text-[#111318] underline decoration-neutral-300 underline-offset-4 hover:decoration-[#111318]"
+                    href={linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    LinkedIn ↗
+                  </a>
+                ) : null}
+                {github ? (
+                  <a
+                    className="font-medium text-[#111318] underline decoration-neutral-300 underline-offset-4 hover:decoration-[#111318]"
+                    href={github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub ↗
+                  </a>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="md:border-l md:border-neutral-200 md:pl-12">
+              <h3 className="text-xs uppercase tracking-[0.16em] text-neutral-500">
+                Send a message
+              </h3>
+              <div className="mt-6">
                 <ContactForm initialStatus={contactStatus} />
               </div>
             </div>
@@ -858,35 +888,45 @@ export function SitePage({ data, contact, contactReason }: SitePageProps) {
         </section>
       </main>
 
-      <footer className="site-footer">
-        <div className="container footer-inner">
-          <div className="footer-brand">
-            <a className="brand" href="#home" aria-label={`${profile.full_name} — back to top`}>
-              <span className="brand-mark" aria-hidden="true">
-                TZ
-              </span>
-              <span className="brand-text">
-                <strong>{profile.full_name}</strong>
-                <small>Web · Design · Content</small>
-              </span>
-            </a>
-            <p>{profile.roles}</p>
+      <footer className="border-t border-neutral-200 bg-[#FAFAFA]">
+        <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
+          <div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-start">
+            <div>
+              <a href="#home" className="font-serif text-xl leading-none tracking-tight">
+                {profile.full_name}
+              </a>
+              <p className="mt-2 max-w-xs text-sm leading-6 text-neutral-600">{profile.roles}</p>
+            </div>
+            <nav
+              className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-neutral-600"
+              aria-label="Footer navigation"
+            >
+              <a className="hover:text-[#111318]" href="#work">
+                Work
+              </a>
+              <a className="hover:text-[#111318]" href="#about">
+                About
+              </a>
+              <a className="hover:text-[#111318]" href="#skills">
+                Skills
+              </a>
+              <a className="hover:text-[#111318]" href="#services">
+                Services
+              </a>
+              <a className="hover:text-[#111318]" href="#experience">
+                Experience
+              </a>
+              <a className="hover:text-[#111318]" href="#contact">
+                Contact
+              </a>
+            </nav>
           </div>
 
-          <nav className="footer-nav" aria-label="Footer navigation">
-            <a href="#work">Work</a>
-            <a href="#about">About</a>
-            <a href="#skills">Skills</a>
-            <a href="#services">Services</a>
-            <a href="#experience">Experience</a>
-            <a href="#contact">Contact</a>
-          </nav>
-
-          <div className="footer-meta">
+          <div className="mt-8 flex flex-col justify-between gap-3 border-t border-neutral-200 pt-5 text-xs text-neutral-500 sm:flex-row sm:items-center">
             <span>
               © {year} {profile.full_name}. All rights reserved.
             </span>
-            <a className="footer-admin" href="/admin">
+            <a className="underline decoration-neutral-300 underline-offset-4 hover:text-[#111318]" href="/admin">
               Admin
             </a>
           </div>
@@ -894,24 +934,38 @@ export function SitePage({ data, contact, contactReason }: SitePageProps) {
       </footer>
 
       {/* Lightbox for graphic design samples */}
-      <div className="lightbox" data-lightbox-modal="" hidden>
-        <div className="lightbox__backdrop" data-lightbox-close="" />
-        <figure className="lightbox__figure" role="dialog" aria-modal="true" aria-label="Enlarged project image">
+      <div
+        data-lightbox-modal=""
+        hidden
+        className="fixed inset-0 z-[100] grid place-items-center bg-black/85 p-4 backdrop-blur-sm"
+      >
+        <button
+          type="button"
+          data-lightbox-close=""
+          className="absolute inset-0 cursor-default"
+          aria-label="Close image viewer"
+          tabIndex={-1}
+        />
+        <figure className="relative z-10 flex max-h-[92vh] w-full max-w-5xl flex-col items-center gap-3">
           <button
             type="button"
-            className="lightbox__close"
             data-lightbox-close=""
+            className="lightbox__close absolute -top-11 right-0 z-20 inline-flex h-9 w-9 items-center justify-center border border-white/30 bg-black/60 text-lg leading-none text-white transition-colors hover:bg-black"
             aria-label="Close image viewer"
           >
-            <Icon name="x" size={22} />
+            ×
           </button>
-          <img alt="" data-lightbox-img="" />
-          <figcaption>
-            <strong data-lightbox-caption="" />
-            <span data-lightbox-text="" />
+          <img
+            alt=""
+            data-lightbox-img=""
+            className="max-h-[76vh] w-auto max-w-full bg-white object-contain"
+          />
+          <figcaption className="text-center text-white">
+            <strong data-lightbox-caption="" className="block font-serif text-lg font-normal" />
+            <span data-lightbox-text="" className="mt-1 block max-w-2xl text-sm text-neutral-300" />
           </figcaption>
         </figure>
       </div>
-    </>
+    </div>
   );
 }

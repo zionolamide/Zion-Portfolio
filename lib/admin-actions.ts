@@ -85,7 +85,7 @@ export async function logoutAction(): Promise<void> {
 }
 
 export async function updatePasswordAction(formData: FormData): Promise<void> {
-  const { supabase } = await requireAdmin();
+  const { authSupabase } = await requireAdmin();
   const path = '/admin/account';
   const password = field(formData, 'new_password');
   const confirmation = field(formData, 'confirm_password');
@@ -97,7 +97,7 @@ export async function updatePasswordAction(formData: FormData): Promise<void> {
     fail(path, 'The new password and confirmation do not match.');
   }
 
-  const { error } = await supabase.auth.updateUser({ password });
+  const { error } = await authSupabase.auth.updateUser({ password });
   if (error) {
     fail(path, errorMessage(error, 'Could not update the password.'));
   }
@@ -106,7 +106,8 @@ export async function updatePasswordAction(formData: FormData): Promise<void> {
 }
 
 /* --------------------------------------------------------------------------
- * Profile sections (hero / about / contact) — table: profile_sections
+ * Profile sections (hero / about / contact) - table: profile_sections
+ * Columns: id uuid, section_key, title, content, metadata jsonb, is_visible, sort_order
  * ----------------------------------------------------------------------- */
 
 export async function saveProfileSectionAction(formData: FormData): Promise<void> {
@@ -125,19 +126,19 @@ export async function saveProfileSectionAction(formData: FormData): Promise<void
     .maybeSingle();
 
   const existing = existingRes.data as
-    | { id: number; title: string; subtitle: string; body: string; details: Record<string, unknown> | null }
+    | { id: string; title: string | null; content: string | null; metadata: Record<string, unknown> | null }
     | null;
   if (existingRes.error || !existing) {
     fail(path, existingRes.error?.message || 'Profile section is missing. Run supabase/seed.sql.');
   }
 
-  const details: Record<string, unknown> = { ...(existing.details ?? {}) };
+  const metadata: Record<string, unknown> = { ...(existing.metadata ?? {}) };
   const title = field(formData, 'title');
-  const subtitle = field(formData, 'subtitle');
-  const body = field(formData, 'body');
   let updates: Record<string, unknown>;
 
   if (sectionKey === 'hero') {
+    const roles = field(formData, 'subtitle');
+    const description = field(formData, 'body');
     const location = field(formData, 'location');
     const email = field(formData, 'email');
     const phone = field(formData, 'phone');
@@ -145,8 +146,8 @@ export async function saveProfileSectionAction(formData: FormData): Promise<void
     const githubUrl = normalizeHttpUrl(field(formData, 'github_url'));
 
     if (!title) fail(path, 'Full name is required.');
-    if (!subtitle) fail(path, 'Roles line is required.');
-    if (!body) fail(path, 'Hero description is required.');
+    if (!roles) fail(path, 'Roles line is required.');
+    if (!description) fail(path, 'Hero description is required.');
     if (!location) fail(path, 'Location is required.');
     if (!phone) fail(path, 'Phone number is required.');
     if (!isValidEmail(email)) fail(path, 'Enter a valid contact email address.');
@@ -157,52 +158,55 @@ export async function saveProfileSectionAction(formData: FormData): Promise<void
       fail(path, 'The GitHub URL is not valid.');
     }
 
-    details.location = location;
-    details.email = email;
-    details.phone = phone;
-    details.linkedin_url = linkedinUrl;
-    details.github_url = githubUrl;
+    metadata.roles = roles;
+    metadata.location = location;
+    metadata.email = email;
+    metadata.phone = phone;
+    metadata.linkedin_url = linkedinUrl;
+    metadata.github_url = githubUrl;
 
     if (checkbox(formData, 'remove_hero_image')) {
-      details.hero_image = '';
+      metadata.hero_image = '';
     }
     try {
       const heroFile = fileField(formData, 'hero_image_file');
       if (heroFile) {
-        details.hero_image = await uploadImageToStorage(supabase, heroFile, 'pictures');
+        metadata.hero_image = await uploadImageToStorage(supabase, heroFile, 'pictures');
       }
     } catch (error) {
       fail(path, errorMessage(error, 'Image upload failed.'));
     }
 
-    updates = { title, subtitle, body, details };
+    updates = { title, content: description, metadata };
   } else if (sectionKey === 'about') {
+    const content = field(formData, 'body');
     if (!title) fail(path, 'About heading is required.');
-    if (!body) fail(path, 'About text is required.');
+    if (!content) fail(path, 'About text is required.');
 
-    details.about_degree = field(formData, 'about_degree');
-    details.about_experience = field(formData, 'about_experience');
-    details.about_projects = field(formData, 'about_projects');
-    details.about_languages = field(formData, 'about_languages');
-    details.about_availability = field(formData, 'about_availability');
+    metadata.about_degree = field(formData, 'about_degree');
+    metadata.about_experience = field(formData, 'about_experience');
+    metadata.about_projects = field(formData, 'about_projects');
+    metadata.about_languages = field(formData, 'about_languages');
+    metadata.about_availability = field(formData, 'about_availability');
 
     if (checkbox(formData, 'remove_about_image')) {
-      details.about_image = '';
+      metadata.about_image = '';
     }
     try {
       const aboutFile = fileField(formData, 'about_image_file');
       if (aboutFile) {
-        details.about_image = await uploadImageToStorage(supabase, aboutFile, 'pictures');
+        metadata.about_image = await uploadImageToStorage(supabase, aboutFile, 'pictures');
       }
     } catch (error) {
       fail(path, errorMessage(error, 'Image upload failed.'));
     }
 
-    updates = { title, body, details };
+    updates = { title, content, metadata };
   } else {
+    const content = field(formData, 'subtitle');
     if (!title) fail(path, 'Contact heading is required.');
-    if (!subtitle) fail(path, 'Contact subheading is required.');
-    updates = { title, subtitle };
+    if (!content) fail(path, 'Contact subheading is required.');
+    updates = { title, content };
   }
 
   const { error } = await supabase
@@ -216,13 +220,13 @@ export async function saveProfileSectionAction(formData: FormData): Promise<void
 }
 
 /* --------------------------------------------------------------------------
- * Skills — table: skills (one row per skill)
+ * Skills - table: skills (id uuid, category, name, is_visible, sort_order)
  * ----------------------------------------------------------------------- */
 
 export async function saveSkillAction(formData: FormData): Promise<void> {
   const { supabase } = await requireAdmin();
-  const id = integer(formData, 'id');
-  const formPath = id > 0 ? `/admin/skills?edit=${id}` : '/admin/skills?new=1';
+  const id = field(formData, 'id');
+  const formPath = id ? `/admin/skills?edit=${encodeURIComponent(id)}` : '/admin/skills?new=1';
 
   const category = field(formData, 'category');
   const name = field(formData, 'name');
@@ -240,10 +244,9 @@ export async function saveSkillAction(formData: FormData): Promise<void> {
   }
 
   const payload = { category, name, sort_order: sortOrder, is_visible: isVisible };
-  const { error } =
-    id > 0
-      ? await supabase.from('skills').update(payload).eq('id', id)
-      : await supabase.from('skills').insert(payload);
+  const { error } = id
+    ? await supabase.from('skills').update(payload).eq('id', id)
+    : await supabase.from('skills').insert(payload);
   if (error) {
     fail(
       formPath,
@@ -254,14 +257,14 @@ export async function saveSkillAction(formData: FormData): Promise<void> {
   }
 
   revalidatePath('/');
-  succeed('/admin/skills', id > 0 ? 'saved' : 'created');
+  succeed('/admin/skills', id ? 'saved' : 'created');
 }
 
 export async function deleteSkillAction(formData: FormData): Promise<void> {
   const { supabase } = await requireAdmin();
   const path = '/admin/skills';
-  const id = integer(formData, 'id');
-  if (id > 0) {
+  const id = field(formData, 'id');
+  if (id) {
     const { error } = await supabase.from('skills').delete().eq('id', id);
     if (error) fail(path, error.message);
   }
@@ -270,13 +273,13 @@ export async function deleteSkillAction(formData: FormData): Promise<void> {
 }
 
 /* --------------------------------------------------------------------------
- * Services — table: services
+ * Services - table: services (id uuid, title, description, is_visible, sort_order)
  * ----------------------------------------------------------------------- */
 
 export async function saveServiceAction(formData: FormData): Promise<void> {
   const { supabase } = await requireAdmin();
-  const id = integer(formData, 'id');
-  const formPath = id > 0 ? `/admin/services?edit=${id}` : '/admin/services?new=1';
+  const id = field(formData, 'id');
+  const formPath = id ? `/admin/services?edit=${encodeURIComponent(id)}` : '/admin/services?new=1';
 
   const title = field(formData, 'title');
   const description = field(formData, 'description');
@@ -288,10 +291,9 @@ export async function saveServiceAction(formData: FormData): Promise<void> {
   }
 
   const payload = { title, description, sort_order: sortOrder, is_visible: isVisible };
-  const { error } =
-    id > 0
-      ? await supabase.from('services').update(payload).eq('id', id)
-      : await supabase.from('services').insert(payload);
+  const { error } = id
+    ? await supabase.from('services').update(payload).eq('id', id)
+    : await supabase.from('services').insert(payload);
   if (error) fail(formPath, error.message);
 
   revalidatePath('/');
@@ -301,8 +303,8 @@ export async function saveServiceAction(formData: FormData): Promise<void> {
 export async function deleteServiceAction(formData: FormData): Promise<void> {
   const { supabase } = await requireAdmin();
   const path = '/admin/services';
-  const id = integer(formData, 'id');
-  if (id > 0) {
+  const id = field(formData, 'id');
+  if (id) {
     const { error } = await supabase.from('services').delete().eq('id', id);
     if (error) fail(path, error.message);
   }
@@ -311,37 +313,36 @@ export async function deleteServiceAction(formData: FormData): Promise<void> {
 }
 
 /* --------------------------------------------------------------------------
- * Experience — table: experience
+ * Experience - table: experience (id uuid, role, organization, period, description, is_visible, sort_order)
  * ----------------------------------------------------------------------- */
 
 export async function saveExperienceAction(formData: FormData): Promise<void> {
   const { supabase } = await requireAdmin();
-  const id = integer(formData, 'id');
-  const formPath = id > 0 ? `/admin/experience?edit=${id}` : '/admin/experience?new=1';
+  const id = field(formData, 'id');
+  const formPath = id ? `/admin/experience?edit=${encodeURIComponent(id)}` : '/admin/experience?new=1';
 
-  const roleTitle = field(formData, 'role_title');
-  const company = field(formData, 'company');
-  const periodLabel = field(formData, 'period_label');
+  const role = field(formData, 'role');
+  const organization = field(formData, 'organization');
+  const period = field(formData, 'period');
   const description = field(formData, 'description');
   const sortOrder = integer(formData, 'sort_order');
   const isVisible = checkbox(formData, 'is_visible');
 
-  if (!roleTitle || !company || !description) {
-    fail(formPath, 'Role, company and description are required.');
+  if (!role || !description) {
+    fail(formPath, 'Role and description are required.');
   }
 
   const payload = {
-    role_title: roleTitle,
-    company,
-    period_label: periodLabel,
+    role,
+    organization: organization || null,
+    period: period || null,
     description,
     sort_order: sortOrder,
     is_visible: isVisible,
   };
-  const { error } =
-    id > 0
-      ? await supabase.from('experience').update(payload).eq('id', id)
-      : await supabase.from('experience').insert(payload);
+  const { error } = id
+    ? await supabase.from('experience').update(payload).eq('id', id)
+    : await supabase.from('experience').insert(payload);
   if (error) fail(formPath, error.message);
 
   revalidatePath('/');
@@ -351,8 +352,8 @@ export async function saveExperienceAction(formData: FormData): Promise<void> {
 export async function deleteExperienceAction(formData: FormData): Promise<void> {
   const { supabase } = await requireAdmin();
   const path = '/admin/experience';
-  const id = integer(formData, 'id');
-  if (id > 0) {
+  const id = field(formData, 'id');
+  if (id) {
     const { error } = await supabase.from('experience').delete().eq('id', id);
     if (error) fail(path, error.message);
   }
@@ -361,37 +362,36 @@ export async function deleteExperienceAction(formData: FormData): Promise<void> 
 }
 
 /* --------------------------------------------------------------------------
- * Education — table: education
+ * Education - table: education (id uuid, qualification, institution, period, description, is_visible, sort_order)
  * ----------------------------------------------------------------------- */
 
 export async function saveEducationAction(formData: FormData): Promise<void> {
   const { supabase } = await requireAdmin();
-  const id = integer(formData, 'id');
-  const formPath = id > 0 ? `/admin/education?edit=${id}` : '/admin/education?new=1';
+  const id = field(formData, 'id');
+  const formPath = id ? `/admin/education?edit=${encodeURIComponent(id)}` : '/admin/education?new=1';
 
-  const degree = field(formData, 'degree');
+  const qualification = field(formData, 'qualification');
   const institution = field(formData, 'institution');
-  const periodLabel = field(formData, 'period_label');
-  const details = field(formData, 'details');
+  const period = field(formData, 'period');
+  const description = field(formData, 'description');
   const sortOrder = integer(formData, 'sort_order');
   const isVisible = checkbox(formData, 'is_visible');
 
-  if (!degree || !institution) {
-    fail(formPath, 'Degree and institution are required.');
+  if (!qualification || !institution) {
+    fail(formPath, 'Qualification and institution are required.');
   }
 
   const payload = {
-    degree,
+    qualification,
     institution,
-    period_label: periodLabel,
-    details,
+    period: period || null,
+    description: description || null,
     sort_order: sortOrder,
     is_visible: isVisible,
   };
-  const { error } =
-    id > 0
-      ? await supabase.from('education').update(payload).eq('id', id)
-      : await supabase.from('education').insert(payload);
+  const { error } = id
+    ? await supabase.from('education').update(payload).eq('id', id)
+    : await supabase.from('education').insert(payload);
   if (error) fail(formPath, error.message);
 
   revalidatePath('/');
@@ -401,8 +401,8 @@ export async function saveEducationAction(formData: FormData): Promise<void> {
 export async function deleteEducationAction(formData: FormData): Promise<void> {
   const { supabase } = await requireAdmin();
   const path = '/admin/education';
-  const id = integer(formData, 'id');
-  if (id > 0) {
+  const id = field(formData, 'id');
+  if (id) {
     const { error } = await supabase.from('education').delete().eq('id', id);
     if (error) fail(path, error.message);
   }
@@ -411,13 +411,15 @@ export async function deleteEducationAction(formData: FormData): Promise<void> {
 }
 
 /* --------------------------------------------------------------------------
- * Portfolio — table: portfolio_items (+ Storage bucket: portfolio-assets)
+ * Portfolio - table: portfolio_items
+ * Columns: id uuid, title, category, description, live_url, media_path, tags text[],
+ *          is_visible, sort_order, created_at, url, needs_url
  * ----------------------------------------------------------------------- */
 
 export async function savePortfolioItemAction(formData: FormData): Promise<void> {
   const { supabase } = await requireAdmin();
-  const id = integer(formData, 'id');
-  const formPath = id > 0 ? `/admin/portfolio/${id}` : '/admin/portfolio/new';
+  const id = field(formData, 'id');
+  const formPath = id ? `/admin/portfolio/${encodeURIComponent(id)}` : '/admin/portfolio/new';
 
   const title = field(formData, 'title');
   const category = field(formData, 'category');
@@ -425,7 +427,6 @@ export async function savePortfolioItemAction(formData: FormData): Promise<void>
   const url = normalizeHttpUrl(field(formData, 'url'));
   const tags = field(formData, 'tags');
   const sortOrder = integer(formData, 'sort_order');
-  const isFeatured = checkbox(formData, 'is_featured');
   const isVisible = checkbox(formData, 'is_visible');
   const needsUrl = checkbox(formData, 'needs_url');
 
@@ -440,12 +441,12 @@ export async function savePortfolioItemAction(formData: FormData): Promise<void>
   if (description.length > 10000) fail(formPath, 'Description is too long.');
 
   let existing: PortfolioItem | null = null;
-  if (id > 0) {
+  if (id) {
     const existingRes = await supabase.from('portfolio_items').select('*').eq('id', id).maybeSingle();
     if (existingRes.error || !existingRes.data) {
       fail(formPath, 'That portfolio item could not be found.');
     }
-    existing = existingRes.data as PortfolioItem;
+    existing = existingRes.data as unknown as PortfolioItem;
   }
 
   let mediaPath: string | null = existing?.media_path ?? null;
@@ -467,33 +468,39 @@ export async function savePortfolioItemAction(formData: FormData): Promise<void>
     }
   }
 
+  const tagsArray = tags
+    ? tags
+        .split(',')
+        .map((tag) => tag.trim())
+        .filter(Boolean)
+    : null;
+
   const payload = {
     title,
     category,
     description: description || null,
+    live_url: url || null,
     url: url || null,
     media_path: mediaPath,
-    tags: tags || null,
-    is_featured: isFeatured,
+    tags: tagsArray,
     is_visible: isVisible,
     needs_url: needsUrl,
     sort_order: sortOrder,
   };
 
-  const { error } =
-    id > 0
-      ? await supabase.from('portfolio_items').update(payload).eq('id', id)
-      : await supabase.from('portfolio_items').insert(payload);
+  const { error } = id
+    ? await supabase.from('portfolio_items').update(payload).eq('id', id)
+    : await supabase.from('portfolio_items').insert(payload);
   if (error) fail(formPath, error.message);
 
   revalidatePath('/');
   const listPath = `/admin/portfolio?category=${encodeURIComponent(category)}&visibility=all`;
-  succeed(listPath, id > 0 ? 'updated' : 'created');
+  succeed(listPath, id ? 'updated' : 'created');
 }
 
 export async function togglePortfolioItemAction(formData: FormData): Promise<void> {
   const { supabase } = await requireAdmin();
-  const id = integer(formData, 'id');
+  const id = field(formData, 'id');
   const returnTo = safeReturnPath(
     field(formData, 'return_to'),
     '/admin/portfolio',
@@ -523,13 +530,13 @@ export async function togglePortfolioItemAction(formData: FormData): Promise<voi
 
 export async function deletePortfolioItemAction(formData: FormData): Promise<void> {
   const { supabase } = await requireAdmin();
-  const id = integer(formData, 'id');
+  const id = field(formData, 'id');
   const returnTo = safeReturnPath(
     field(formData, 'return_to'),
     '/admin/portfolio',
     '/admin/portfolio',
   );
-  if (id > 0) {
+  if (id) {
     const { error } = await supabase.from('portfolio_items').delete().eq('id', id);
     if (error) fail(returnTo, error.message);
   }
@@ -538,12 +545,12 @@ export async function deletePortfolioItemAction(formData: FormData): Promise<voi
 }
 
 /* --------------------------------------------------------------------------
- * Inquiries — table: inquiries
+ * Inquiries - table: inquiries (id uuid, name, email, message, is_read, created_at)
  * ----------------------------------------------------------------------- */
 
 export async function setInquiryReadAction(formData: FormData): Promise<void> {
   const { supabase } = await requireAdmin();
-  const id = integer(formData, 'id');
+  const id = field(formData, 'id');
   const returnTo = safeReturnPath(
     field(formData, 'return_to'),
     '/admin/inquiries',
@@ -573,13 +580,13 @@ export async function markAllInquiriesReadAction(formData: FormData): Promise<vo
 
 export async function deleteInquiryAction(formData: FormData): Promise<void> {
   const { supabase } = await requireAdmin();
-  const id = integer(formData, 'id');
+  const id = field(formData, 'id');
   const returnTo = safeReturnPath(
     field(formData, 'return_to'),
     '/admin/inquiries',
     '/admin/inquiries',
   );
-  if (id > 0) {
+  if (id) {
     const { error } = await supabase.from('inquiries').delete().eq('id', id);
     if (error) fail(returnTo, error.message);
   }

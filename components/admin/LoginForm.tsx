@@ -35,7 +35,7 @@ export function LoginForm({ initialError = '' }: { initialError?: string }) {
       if (adminError || isAdmin !== true) {
         await supabase.auth.signOut();
         setError(
-          'This account is not listed as an admin. Add its Supabase Auth UUID to public.admins (see README) and try again.',
+          'This account is not allowed by public.is_admin(). Add its Supabase Auth UUID inside public.is_admin() (see README) and try again.',
         );
         return;
       }

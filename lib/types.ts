@@ -12,29 +12,63 @@ export type ProfileSectionKey = 'hero' | 'about' | 'contact';
 
 /** Raw row from public.profile_sections */
 export interface ProfileSectionRow {
-  id: number;
+  id: string;
   section_key: ProfileSectionKey;
-  title: string;
-  subtitle: string;
-  body: string;
-  details: Record<string, unknown> | null;
+  title: string | null;
+  content: string | null;
+  metadata: Record<string, unknown> | null;
   is_visible: boolean;
   sort_order: number;
 }
 
-/** Raw row from public.skills (one row per skill) */
+/** Raw row from public.skills */
 export interface SkillRow {
-  id: number;
+  id: string;
   category: string;
   name: string;
   sort_order: number;
   is_visible: boolean;
 }
 
-/**
- * Normalised profile used by the public components (derived from
- * profile_sections so the design/templates stay simple).
- */
+/** Raw row from public.experience */
+export interface ExperienceRow {
+  id: string;
+  role: string;
+  organization: string | null;
+  period: string | null;
+  description: string | null;
+  is_visible: boolean;
+  sort_order: number;
+}
+
+/** Raw row from public.education */
+export interface EducationRow {
+  id: string;
+  qualification: string;
+  institution: string | null;
+  period: string | null;
+  description: string | null;
+  is_visible: boolean;
+  sort_order: number;
+}
+
+/** Raw row from public.portfolio_items */
+export interface PortfolioRow {
+  id: string;
+  title: string;
+  category: PortfolioCategory;
+  description: string | null;
+  live_url: string | null;
+  url: string | null;
+  media_path: string | null;
+  tags: string[] | null;
+  is_visible: boolean;
+  needs_url: boolean;
+  sort_order: number;
+  created_at?: string;
+}
+
+/** Normalised profile consumed by the public components (derived from profile_sections). */
 export interface Profile {
   id: number;
   full_name: string;
@@ -58,24 +92,25 @@ export interface Profile {
   contact_subtext: string;
 }
 
-/** Grouped skill shape consumed by the public Skills section */
+/** Grouped skill shape consumed by the public Skills section. */
 export interface SkillGroup {
-  id: number;
+  id: string;
   title: string;
   items: string;
   sort_order: number;
 }
 
 export interface Service {
-  id: number;
+  id: string;
   title: string;
   description: string;
   sort_order: number;
   is_visible: boolean;
 }
 
+/** Normalised experience shape consumed by the public Experience section. */
 export interface Experience {
-  id: number;
+  id: string;
   role_title: string;
   company: string;
   period_label: string;
@@ -84,8 +119,9 @@ export interface Experience {
   is_visible: boolean;
 }
 
+/** Normalised education shape consumed by the public Education section. */
 export interface Education {
-  id: number;
+  id: string;
   degree: string;
   institution: string;
   period_label: string;
@@ -94,27 +130,25 @@ export interface Education {
   is_visible: boolean;
 }
 
+/** Normalised portfolio item consumed by public and admin views. */
 export interface PortfolioItem {
-  id: number;
+  id: string;
   title: string;
   category: PortfolioCategory;
   description: string | null;
   url: string | null;
   media_path: string | null;
   tags: string | null;
-  is_featured: boolean;
   is_visible: boolean;
   needs_url: boolean;
   sort_order: number;
 }
 
 export interface Inquiry {
-  id: number;
+  id: string;
   name: string;
   email: string;
   message: string;
-  ip_address: string | null;
-  user_agent: string | null;
   is_read: boolean;
   created_at: string;
 }

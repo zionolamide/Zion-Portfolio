@@ -9,7 +9,7 @@ interface PortfolioFormProps {
 }
 
 export function PortfolioForm({ item, error }: PortfolioFormProps) {
-  const isEdit = item.id > 0;
+  const isEdit = Boolean(item.id);
   const mediaUrl = resolveMediaUrl(item.media_path);
 
   return (
@@ -107,19 +107,13 @@ export function PortfolioForm({ item, error }: PortfolioFormProps) {
         <label className="check">
           <input type="checkbox" name="is_visible" value="1" defaultChecked={item.is_visible} />
           <span>
-            <strong>Visible</strong> — show on the public site
-          </span>
-        </label>
-        <label className="check">
-          <input type="checkbox" name="is_featured" value="1" defaultChecked={item.is_featured} />
-          <span>
-            <strong>Featured</strong> — highlight this item
+            <strong>Visible</strong> - show on the public site
           </span>
         </label>
         <label className={`check${item.needs_url ? ' check--warning' : ''}`}>
           <input type="checkbox" name="needs_url" value="1" defaultChecked={item.needs_url} />
           <span>
-            <strong>Needs direct URL</strong> — flag in admin until replaced
+            <strong>Needs direct URL</strong> - flag in admin until replaced
           </span>
         </label>
       </div>
@@ -138,7 +132,7 @@ export function PortfolioForm({ item, error }: PortfolioFormProps) {
             <input type="file" name="image" accept="image/jpeg,image/png,image/webp" />
           </label>
           <p className="hint">
-            JPG, PNG or WebP — max 8 MB, resized to 1920px and compressed to WebP. Uploaded to the
+            JPG, PNG or WebP - max 8 MB, resized to 1920px and compressed to WebP. Uploaded to the
             Supabase Storage <code>portfolio-assets</code> bucket under <code>pictures/</code>,{' '}
             <code>graphics/</code>, <code>va/</code> or <code>previews/</code>.
           </p>
