@@ -75,7 +75,7 @@ Tables in the configured Supabase project (all UUID primary keys):
 - `portfolio_items`: `id`, `title`, `category`, `description`, `live_url`, `media_path`, `tags` (text[]), `is_visible`, `sort_order`, `created_at`, `url`, `needs_url`
 - `inquiries`: `id`, `name`, `email`, `message`, `is_read`, `created_at`
 
-**Seed data:** `supabase/seed.sql` matches these exact columns with deterministic UUIDs and `on conflict (id) do nothing`. The live project was seeded with: 3 profile sections, 57 skills, 7 services, 6 experience entries, 1 education entry and 27 portfolio items (25 visible + 2 hidden legacy short-link drafts). No private/draft flyers are included.
+**Seed data:** `supabase/seed.sql` matches these exact columns with deterministic UUIDs and `on conflict (id) do nothing`. The live project was seeded with: 3 profile sections, 57 skills, 7 services, 6 experience entries, 1 education entry and 27 portfolio items (25 visible + 2 hidden channel entries). No private/draft flyers are included. The two hidden channel entries now point directly to `https://www.youtube.com/@weareuno-music` and `https://www.youtube.com/@learn-with-flix` with `needs_url = false`.
 
 **RLS:** public (anon) reads return only `is_visible = true` rows; admins get full access through `public.is_admin()`. `inquiries` rejects anonymous reads and allows validated anonymous inserts. The `portfolio-assets` bucket is public-read with admin-only writes.
 
@@ -186,7 +186,7 @@ Check that `.env.local`, `.next/`, `node_modules/`, private PDFs and local draft
 ## 9. Manual replacement checklist
 
 - **Website previews:** web items currently have no screenshot files and render as clean typographic cards with the real domain and `Live Site ↗`. Upload real full-page screenshots via **Admin -> Portfolio -> edit -> upload image** (stored in `portfolio-assets`); tall screenshots get the hover scroll preview (`object-cover object-top` -> bottom).
-- **Flagged "Needs direct URL"**: `shorturl.at/DljTv`, `shorturl.at/1Ryvw` (hidden drafts), and JobVerify AI (currently GitHub profile). Replace URLs/flags in admin.
+- **Flagged "Needs direct URL"**: JobVerify AI (currently links to the GitHub profile). Add a live demo URL if available and untick the flag, or leave GitHub if intended. No short links remain in `portfolio_items`.
 - **Experience titles/descriptions** for Four Ventures, Fire9ja, Ministry of Science and Technology Lagos, Procrea8, Sogbadero are seeded from context. Verify in **Admin -> Experience**.
 - **Education period** optional; social titles (e.g. "Client Facebook Profile") can be renamed in **Admin -> Portfolio**.
 - **Hero/about photos** in `public/assets/pictures/` (replaceable from **Admin -> Content**); favicon `public/favicon.svg` and `public/assets/favicon.svg`.

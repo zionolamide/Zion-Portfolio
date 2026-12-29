@@ -74,8 +74,8 @@ export function PortfolioForm({ item, error }: PortfolioFormProps) {
             placeholder="https://example.com"
           />
           <small>
-            Links open in a new tab. If you only have a short link (e.g. shorturl.at/…), tick
-            “Needs direct URL” so it stays flagged in the admin until replaced.
+            Links open in a new tab. If you only have a placeholder or redirect link, tick “Needs
+            direct URL” so it stays flagged in the admin until replaced.
           </small>
         </label>
         <label className="field field--wide">

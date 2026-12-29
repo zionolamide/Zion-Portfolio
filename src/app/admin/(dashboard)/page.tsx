@@ -136,8 +136,8 @@ export default async function AdminOverviewPage({ searchParams }: OverviewPagePr
                 ))}
               </ul>
               <p className="hint">
-                The <code>shorturl.at</code> entries are legacy backup links - replace them with the
-                channel&apos;s direct URL (or delete the draft) and untick “Needs direct URL”.
+                Items stay listed here while “Needs direct URL” is ticked. Replace the placeholder
+                link in the portfolio editor and untick the flag once confirmed.
               </p>
             </>
           )}
